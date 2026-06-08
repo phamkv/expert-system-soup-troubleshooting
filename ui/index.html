@@ -34,6 +34,50 @@
                 </div>
             </button>
 
+            <button @click="startCategory('dairy')"
+                    class="w-full text-left p-6 bg-white rounded-xl border-2 border-blue-200 hover:border-blue-400 hover:shadow-md transition-all">
+                <div class="flex items-center gap-4">
+                    <span class="text-4xl">🥛</span>
+                    <div>
+                        <h2 class="text-xl font-semibold text-stone-800">Curdled Dairy Sauce</h2>
+                        <p class="text-stone-500 text-sm">Cream sauce, bechamel — grainy, separated, curdled texture</p>
+                    </div>
+                </div>
+            </button>
+
+            <button @click="startCategory('starch')"
+                    class="w-full text-left p-6 bg-white rounded-xl border-2 border-yellow-200 hover:border-yellow-400 hover:shadow-md transition-all">
+                <div class="flex items-center gap-4">
+                    <span class="text-4xl">🍲</span>
+                    <div>
+                        <h2 class="text-xl font-semibold text-stone-800">Lumpy Starch Sauce</h2>
+                        <p class="text-stone-500 text-sm">Gravy, bechamel — lumpy, thin, won't thicken properly</p>
+                    </div>
+                </div>
+            </button>
+
+            <button @click="startCategory('reduction')"
+                    class="w-full text-left p-6 bg-white rounded-xl border-2 border-red-200 hover:border-red-400 hover:shadow-md transition-all">
+                <div class="flex items-center gap-4">
+                    <span class="text-4xl">🔥</span>
+                    <div>
+                        <h2 class="text-xl font-semibold text-stone-800">Over/Under-Reduced Sauce</h2>
+                        <p class="text-stone-500 text-sm">Too bitter from over-reduction, or too watery from under-reduction</p>
+                    </div>
+                </div>
+            </button>
+
+            <button @click="startCategory('cooling')"
+                    class="w-full text-left p-6 bg-white rounded-xl border-2 border-cyan-200 hover:border-cyan-400 hover:shadow-md transition-all">
+                <div class="flex items-center gap-4">
+                    <span class="text-4xl">❄️</span>
+                    <div>
+                        <h2 class="text-xl font-semibold text-stone-800">Separated After Cooling</h2>
+                        <p class="text-stone-500 text-sm">Sauce looked fine warm but separated or split when cooled</p>
+                    </div>
+                </div>
+            </button>
+
             <button @click="startCategory('unsure')"
                     class="w-full text-left p-6 bg-white rounded-xl border-2 border-stone-200 hover:border-stone-400 hover:shadow-md transition-all">
                 <div class="flex items-center gap-4">
@@ -109,6 +153,19 @@
                     </template>
                 </div>
             </div>
+
+            <!-- Procedural Fixes -->
+            <div x-show="diagnosis.procedural_fixes.length > 0" class="mb-6">
+                <h3 class="text-lg font-semibold text-stone-700 mb-4">What to do:</h3>
+                <div class="space-y-3">
+                    <template x-for="(fix, idx) in diagnosis.procedural_fixes" :key="idx">
+                        <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+                            <p class="font-semibold text-blue-800" x-text="fix.action"></p>
+                            <p class="text-sm text-blue-700" x-text="fix.detail"></p>
+                        </div>
+                    </template>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -117,7 +174,7 @@
             return {
                 currentView: 'landing',
                 currentQuestion: { id: '', text: '', hint: '' },
-                diagnosis: { name: '', chain: [], suggestions: [] },
+                diagnosis: { name: '', chain: [], suggestions: [], procedural_fixes: [] },
                 stepCount: 0,
 
                 async init() {},
@@ -161,6 +218,10 @@
                             suggestions: (data.suggestions || []).map(s => ({
                                 ingredient: s.ingredient,
                                 detail: s.detail
+                            })),
+                            procedural_fixes: (data.procedural_fixes || []).map(s => ({
+                                action: s.action,
+                                detail: s.detail
                             }))
                         };
                         this.currentView = 'diagnosis';
@@ -179,7 +240,7 @@
                     await fetch('/reset', { method: 'POST' });
                     this.currentView = 'landing';
                     this.currentQuestion = { id: '', text: '', hint: '' };
-                    this.diagnosis = { name: '', chain: [], suggestions: [] };
+                    this.diagnosis = { name: '', chain: [], suggestions: [], procedural_fixes: [] };
                     this.stepCount = 0;
                 }
             };

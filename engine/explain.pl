@@ -4,8 +4,20 @@
 ]).
 
 :- use_module(library(lists)).
-:- use_module(kb(emulsions)).
+% Load domain modules without auto-importing (same predicate names clash)
+:- load_files([kb(emulsions), kb(dairy), kb(starch), kb(reduction), kb(cooling)], [imports([])]).
 :- use_module(kb(fixes)).
+
+step(From, To, Summary, Detail) :-
+    emulsions:step(From, To, Summary, Detail).
+step(From, To, Summary, Detail) :-
+    dairy:step(From, To, Summary, Detail).
+step(From, To, Summary, Detail) :-
+    starch:step(From, To, Summary, Detail).
+step(From, To, Summary, Detail) :-
+    reduction:step(From, To, Summary, Detail).
+step(From, To, Summary, Detail) :-
+    cooling:step(From, To, Summary, Detail).
 
 build_explanation(Symptom, RootCause, Steps) :-
     findall(step(From, To, Summary, Detail),
@@ -29,4 +41,8 @@ get_fixes(Diagnosis, Fixes) :-
     findall(fix(Ingredient, Detail),
             (can_fix(Diagnosis, Ingredient),
              fix_detail(Ingredient, Diagnosis, Detail)),
-            Fixes).
+            IngredientFixes),
+    findall(procedural(Action, Detail),
+            procedural_fix(Diagnosis, Action, Detail),
+            ProceduralFixes),
+    append(IngredientFixes, ProceduralFixes, Fixes).

@@ -13,12 +13,17 @@ start_handler(Request) :-
     ->  atom_string(Category, CategoryString)
     ;   Category = emulsion
     ),
-    (   (Category = emulsion ; Category = unsure)
-    ->  start_consultation(Category, Response),
-        reply_json(Response)
-    ;   reply_json(json([error=invalid_category, message='Category must be "emulsion" or "unsure"']), [status(400)])
-    ),
+    valid_category(Category),
+    start_consultation(Category, Response),
+    reply_json(Response),
     !.
+
+valid_category(emulsion).
+valid_category(dairy).
+valid_category(starch).
+valid_category(reduction).
+valid_category(cooling).
+valid_category(unsure).
 
 answer_handler(Request) :-
     http_read_json_dict(Request, Dict),

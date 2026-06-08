@@ -17,12 +17,14 @@ contains(butter, milk_fat).
 contains(cream, casein).
 contains(cream, milk_fat).
 contains(milk, milk_fat).
+contains(milk, casein).
 contains(flour, amylose).
 contains(flour, amylopectin).
 contains(cornstarch, amylose).
 contains(cornstarch, amylopectin).
 contains(arrowroot, amylose).
 contains(arrowroot, amylopectin).
+contains(gelatin, collagen).
 
 % Temperature thresholds for protein denaturation
 denatures_at(albumin, 65).

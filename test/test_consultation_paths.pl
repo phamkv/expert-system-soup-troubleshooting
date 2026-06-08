@@ -65,4 +65,46 @@ test(consultation_reaches_diagnosis_within_4_questions) :-
     consult:process_answer(Q2, no, json(Fields3)),
     memberchk(complete=true, Fields3).
 
+test(casein_coagulation_acid_diagnosis) :-
+    session:reset_consultation,
+    consult:start_consultation(dairy, json(Fields1)),
+    memberchk(question_id=Q1, Fields1),
+    consult:process_answer(Q1, yes, json(Fields2)),
+    memberchk(question_id=Q2, Fields2),
+    consult:process_answer(Q2, yes, json(Fields3)),
+    memberchk(complete=true, Fields3),
+    memberchk(diagnosis=casein_coagulation_acid, Fields3).
+
+test(dry_starch_diagnosis) :-
+    session:reset_consultation,
+    consult:start_consultation(starch, json(Fields1)),
+    memberchk(question_id=Q1, Fields1),
+    consult:process_answer(Q1, no, json(Fields2)),
+    memberchk(complete=true, Fields2),
+    memberchk(diagnosis=dry_starch_in_hot_liquid, Fields2).
+
+test(over_reduction_diagnosis) :-
+    session:reset_consultation,
+    consult:start_consultation(reduction, json(Fields1)),
+    memberchk(question_id=Q1, Fields1),
+    consult:process_answer(Q1, yes, json(Fields2)),
+    memberchk(complete=true, Fields2),
+    memberchk(diagnosis=over_reduction, Fields2).
+
+test(under_reduction_diagnosis) :-
+    session:reset_consultation,
+    consult:start_consultation(reduction, json(Fields1)),
+    memberchk(question_id=Q1, Fields1),
+    consult:process_answer(Q1, no, json(Fields2)),
+    memberchk(complete=true, Fields2),
+    memberchk(diagnosis=under_reduction, Fields2).
+
+test(emulsifier_deactivated_cooling_diagnosis) :-
+    session:reset_consultation,
+    consult:start_consultation(cooling, json(Fields1)),
+    memberchk(question_id=Q1, Fields1),
+    consult:process_answer(Q1, yes, json(Fields2)),
+    memberchk(complete=true, Fields2),
+    memberchk(diagnosis=emulsifier_deactivated, Fields2).
+
 :- end_tests(consultation_paths).

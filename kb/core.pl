@@ -4,7 +4,8 @@
     emulsifier/1,
     acidic/1,
     thickener/1,
-    starch/1
+    starch/1,
+    coagulator/1
 ]).
 
 :- use_module(kb(ingredients)).
@@ -36,3 +37,5 @@ starch(X) :- contains(X, amylopectin).
 thickener(X) :- starch(X).
 thickener(X) :- contains(X, gelatin).
 thickener(X) :- emulsifier(X), fat_content(X, high).
+
+coagulator(X) :- contains(X, P), protein(P), X \= P.

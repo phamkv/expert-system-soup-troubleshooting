@@ -8,7 +8,8 @@
 
 :- use_module(library(lists)).
 :- use_module(server(session)).
-:- use_module(kb(emulsions)).
+% Load domain modules without auto-importing (same predicate names clash)
+:- load_files([kb(emulsions), kb(dairy), kb(starch), kb(reduction), kb(cooling)], [imports([])]).
 :- use_module(kb(fixes)).
 :- use_module(engine(question)).
 :- use_module(engine(diagnose)).
@@ -16,12 +17,7 @@
 
 start_consultation(Category, Response) :-
     reset_consultation,
-    (   Category = emulsion
-    ->  true
-    ;   Category = unsure
-    ->  true
-    ;   true
-    ),
+    set_category(Category),
     best_question(Question),
     format_question(Question, Response).
 
@@ -37,25 +33,29 @@ process_answer(QuestionID, Answer, Response) :-
 
 get_explanation(Diagnosis, json([chains=Chains, fixes=Fixes])) :-
     findall(json([from=From, to=To, summary=Summary, detail=Detail]),
-            step(From, To, Summary, Detail),
+            explain:step(From, To, Summary, Detail),
             Chains),
     get_fixes(Diagnosis, FixList),
     Fixes = FixList.
 
 format_question(QuestionID, json([question_id=QuestionID, text=Text, type=Type, hint=Hint])) :-
-    question_text(QuestionID, Text),
+    diagnose:question_text(QuestionID, Text),
     Type = yes_no,
-    question_hint(QuestionID, Hint).
+    diagnose:question_hint(QuestionID, Hint).
 
-format_diagnosis(Diagnosis, json([complete=true, diagnosis=Diagnosis, explanation=Explanation, suggestions=Suggestions])) :-
+format_diagnosis(Diagnosis, json([complete=true, diagnosis=Diagnosis, explanation=Explanation, suggestions=Suggestions, procedural_fixes=ProceduralFixes])) :-
     findall(json([from=From, to=To, summary=Summary, detail=Detail]),
-            step(From, To, Summary, Detail),
+            explain:step(From, To, Summary, Detail),
             Explanation),
     findall(json([ingredient=Ingredient, detail=Detail]),
-            (can_fix(broken_emulsion, Ingredient),
-             fix_detail(Ingredient, broken_emulsion, Detail)),
-            Suggestions).
+            (can_fix(Diagnosis, Ingredient),
+             fix_detail(Ingredient, Diagnosis, Detail)),
+            Suggestions),
+    findall(json([action=Action, detail=Detail]),
+            procedural_fix(Diagnosis, Action, Detail),
+            ProceduralFixes).
 
+% Emulsion observations
 question_to_observation(q_surface_oily, yes, surface, oily).
 question_to_observation(q_surface_oily, no, surface, not_oily).
 question_to_observation(q_emulsion_split_while_heating, yes, split_while_heating, yes).
@@ -64,3 +64,31 @@ question_to_observation(q_added_oil_slowly, yes, added_oil_slowly, yes).
 question_to_observation(q_added_oil_slowly, no, added_oil_slowly, no).
 question_to_observation(q_more_oil_than_liquid, yes, oil_ratio, high).
 question_to_observation(q_more_oil_than_liquid, no, oil_ratio, normal).
+
+% Dairy observations
+question_to_observation(q_tastes_grainy, yes, texture, grainy).
+question_to_observation(q_tastes_grainy, no, texture, not_grainy).
+question_to_observation(q_added_acid, yes, acid_ingredient, yes).
+question_to_observation(q_added_acid, no, acid_ingredient, no).
+question_to_observation(q_heated_above_simmer, yes, heated_above_simmer, yes).
+question_to_observation(q_heated_above_simmer, no, heated_above_simmer, no).
+
+% Starch observations
+question_to_observation(q_sauce_is_lumpy, yes, texture, lumpy).
+question_to_observation(q_sauce_is_lumpy, no, texture, not_lumpy).
+question_to_observation(q_made_roux_first, yes, roux_made, yes).
+question_to_observation(q_made_roux_first, no, roux_made, no).
+question_to_observation(q_thin_sauce, yes, thickness, thin).
+question_to_observation(q_thin_sauce, no, thickness, not_thin).
+
+% Reduction observations
+question_to_observation(q_tastes_bitter, yes, taste, bitter).
+question_to_observation(q_tastes_bitter, no, taste, not_bitter).
+question_to_observation(q_feels_watery, yes, texture, watery).
+question_to_observation(q_feels_watery, no, texture, not_watery).
+
+% Cooling observations
+question_to_observation(q_oil_layer_when_cold, yes, oil_layer_cold, yes).
+question_to_observation(q_oil_layer_when_cold, no, oil_layer_cold, no).
+question_to_observation(q_was_stable_when_warm, yes, stable_warm, yes).
+question_to_observation(q_was_stable_when_warm, no, stable_warm, no).

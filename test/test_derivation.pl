@@ -52,4 +52,45 @@ test(substitution_fails_for_incompatible) :-
     fixes:key_properties(cornstarch, [starch]),
     \+ fixes:shares_all_key_properties(lemon_juice, cornstarch).
 
+test(milk_contains_casein) :-
+    ingredients:contains(milk, casein).
+
+test(milk_contains_milk_fat) :-
+    ingredients:contains(milk, milk_fat).
+
+test(vinegar_contains_acetic_acid) :-
+    ingredients:contains(vinegar, acetic_acid).
+
+test(flour_is_starch) :-
+    ingredients:contains(flour, amylose),
+    core:starch(flour).
+
+test(cornstarch_is_starch) :-
+    ingredients:contains(cornstarch, amylose),
+    core:starch(cornstarch).
+
+test(gelatin_contains_collagen) :-
+    ingredients:contains(gelatin, collagen).
+
+test(milk_is_coagulator) :-
+    core:coagulator(milk).
+
+test(egg_yolk_is_coagulator) :-
+    core:coagulator(egg_yolk).
+
+test(can_fix_curdled_dairy) :-
+    fixes:can_fix(curdled_dairy, _Ingredient).
+
+test(can_fix_lumpy_sauce) :-
+    fixes:can_fix(lumpy_sauce, _Ingredient).
+
+test(can_fix_separation_after_cooling) :-
+    fixes:can_fix(separation_after_cooling, _Ingredient).
+
+test(procedural_fix_over_reduction) :-
+    fixes:procedural_fix(over_reduction, _Action, _Detail).
+
+test(procedural_fix_under_reduction) :-
+    fixes:procedural_fix(under_reduction, _Action, _Detail).
+
 :- end_tests(derivation).

@@ -22,8 +22,10 @@
 % Knowledge base modules
 :- use_module(kb(ingredients)).
 :- use_module(kb(core)).
-:- use_module(kb(emulsions)).
 :- use_module(kb(fixes)).
+% Domain modules loaded without auto-import (predicates clash across modules)
+:- assertz(user:file_search_path(kb, project(kb))),
+   load_files([kb(emulsions), kb(dairy), kb(starch), kb(reduction), kb(cooling)], [imports([])]).
 
 % Session state
 :- use_module(server(session)).
@@ -70,6 +72,10 @@ load_tests :-
     use_module('test/test_question_select'),
     use_module('test/test_api'),
     use_module('test/test_emulsions'),
+    use_module('test/test_dairy'),
+    use_module('test/test_starch'),
+    use_module('test/test_reduction'),
+    use_module('test/test_cooling'),
     use_module('test/test_consultation_paths'),
     use_module('test/test_edge_cases'),
     use_module('test/test_http_api').

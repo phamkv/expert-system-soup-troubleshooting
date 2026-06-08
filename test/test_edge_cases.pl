@@ -51,4 +51,23 @@ test(question_types_are_yes_no) :-
     consult:start_consultation(emulsion, json(Fields)),
     memberchk(type=yes_no, Fields).
 
+test(category_is_set_on_start) :-
+    session:reset_consultation,
+    consult:start_consultation(emulsion, _),
+    session:current_category(emulsion).
+
+test(category_is_cleared_on_reset) :-
+    session:reset_consultation,
+    consult:start_consultation(emulsion, _),
+    session:current_category(emulsion),
+    session:reset_consultation,
+    \+ session:current_category(_).
+
+test(unsure_category_includes_all_hypotheses) :-
+    session:reset_consultation,
+    consult:start_consultation(unsure, _),
+    findall(H, diagnose:live_hypothesis(H), Hyps),
+    length(Hyps, Count),
+    Count >= 10.
+
 :- end_tests(edge_cases).

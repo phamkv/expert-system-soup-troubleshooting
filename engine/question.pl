@@ -8,7 +8,6 @@
 
 :- use_module(library(lists)).
 :- use_module(server(session)).
-:- use_module(kb(emulsions)).
 :- use_module(engine(diagnose)).
 
 best_question(Question) :-
@@ -28,7 +27,7 @@ worse_question(Question, LiveHypotheses, Total, Score) :-
     OtherScore > Score.
 
 candidate_question(Q, LiveHypotheses) :-
-    question_implication(Q, _, ImpliedHypotheses),
+    diagnose:question_implication(Q, _, ImpliedHypotheses),
     \+ already_asked(Q),
     intersection(LiveHypotheses, ImpliedHypotheses, SurvivorSet),
     SurvivorSet \= [].
@@ -36,7 +35,7 @@ candidate_question(Q, LiveHypotheses) :-
 question_score(Q, LiveHypotheses, Total, Score) :-
     findall(Count,
         (   possible_answer(Q, Answer),
-            question_implication(Q, Answer, Implied),
+            diagnose:question_implication(Q, Answer, Implied),
             intersection(LiveHypotheses, Implied, Survivors),
             length(Survivors, Count)
         ),
@@ -45,7 +44,7 @@ question_score(Q, LiveHypotheses, Total, Score) :-
 
 possible_answer(_Q, yes).
 possible_answer(Q, no) :-
-    question_implication(Q, no, _).
+    diagnose:question_implication(Q, no, _).
 
 entropy(BranchCounts, Total, Score) :-
     findall(PiLogPi,
