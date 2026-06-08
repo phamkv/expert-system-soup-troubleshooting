@@ -1,5 +1,7 @@
 :- module(explain, [
     build_explanation/3,
+    steps_to_json/2,
+    symptom/2,
     get_fixes/2
 ]).
 
@@ -19,23 +21,38 @@ step(From, To, Summary, Detail) :-
 step(From, To, Summary, Detail) :-
     cooling:step(From, To, Summary, Detail).
 
+symptom(Symptom, Diagnosis) :-
+    emulsions:symptom(Symptom, Diagnosis).
+symptom(Symptom, Diagnosis) :-
+    dairy:symptom(Symptom, Diagnosis).
+symptom(Symptom, Diagnosis) :-
+    starch:symptom(Symptom, Diagnosis).
+symptom(Symptom, Diagnosis) :-
+    reduction:symptom(Symptom, Diagnosis).
+symptom(Symptom, Diagnosis) :-
+    cooling:symptom(Symptom, Diagnosis).
+
 build_explanation(Symptom, RootCause, Steps) :-
-    findall(step(From, To, Summary, Detail),
-            chain_step(Symptom, RootCause, From, To, Summary, Detail),
-            Steps).
+    (   step(RootCause, Symptom, Summary, Detail)
+    ->  Steps = [step(RootCause, Symptom, Summary, Detail)]
+    ;   step(RootCause, Intermediate, Summary, Detail),
+        step(Symptom, Intermediate, _, _)
+    ->  walk_forward(Symptom, Intermediate, ForwardSteps),
+        append(ForwardSteps, [step(RootCause, Intermediate, Summary, Detail)], Steps)
+    ;   walk_forward(Symptom, RootCause, Steps)
+    ).
 
-chain_step(Symptom, RootCause, From, To, Summary, Detail) :-
-    step(From, To, Summary, Detail),
-    step_connects(Symptom, RootCause, From, To).
+walk_forward(Current, Target, [step(Current, Next, Summary, Detail) | Rest]) :-
+    step(Current, Next, Summary, Detail),
+    (   Next = Target
+    ->  Rest = []
+    ;   walk_forward(Next, Target, Rest)
+    ).
 
-step_connects(Symptom, _, Symptom, To) :-
-    step(Symptom, To, _, _).
-step_connects(Symptom, RootCause, From, To) :-
-    step(From, To, _, _),
-    From \= Symmetric,
-    step_connects(Symptom, RootCause, Symmetric, From).
-step_connects(_, RootCause, From, RootCause) :-
-    step(From, RootCause, _, _).
+steps_to_json(Steps, JSON) :-
+    findall(json([from=From, to=To, summary=Summary, detail=Detail]),
+            member(step(From, To, Summary, Detail), Steps),
+            JSON).
 
 get_fixes(Diagnosis, Fixes) :-
     findall(fix(Ingredient, Detail),

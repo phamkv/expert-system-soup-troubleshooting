@@ -5,7 +5,8 @@
     acidic/1,
     thickener/1,
     starch/1,
-    coagulator/1
+    coagulator/1,
+    heat_stable_emulsifier/1
 ]).
 
 :- use_module(kb(ingredients)).
@@ -39,3 +40,7 @@ thickener(X) :- contains(X, gelatin).
 thickener(X) :- emulsifier(X), fat_content(X, high).
 
 coagulator(X) :- contains(X, P), protein(P), X \= P.
+
+heat_stable_emulsifier(X) :-
+    emulsifier(X),
+    \+ (contains(X, P), protein(P), denatures_at(P, _)).

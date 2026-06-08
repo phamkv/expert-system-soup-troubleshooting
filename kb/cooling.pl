@@ -6,8 +6,7 @@
     question_hint/2,
     step/4,
     observed_answer/2,
-    cooling_hypothesis/1,
-    diagnosis_problem/2
+    cooling_hypothesis/1
 ]).
 
 :- use_module(library(lists)).
@@ -91,10 +90,3 @@ observed_answer(q_used_emulsifier, yes) :- observed(emulsifier_used, yes).
 observed_answer(q_used_emulsifier, no) :- observed(emulsifier_used, no).
 observed_answer(q_cooled_quickly, yes) :- observed(cooling_rate, fast).
 observed_answer(q_cooled_quickly, no) :- observed(cooling_rate, slow).
-
-% ===== Diagnosis → Problem mapping =====
-
-diagnosis_problem(fat_solidification, separation_after_cooling).
-diagnosis_problem(emulsifier_deactivated, separation_after_cooling).
-diagnosis_problem(insufficient_emulsifier_cold, separation_after_cooling).
-diagnosis_problem(improper_cooling_rate, separation_after_cooling).

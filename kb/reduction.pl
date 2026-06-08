@@ -5,8 +5,7 @@
     question_hint/2,
     step/4,
     observed_answer/2,
-    reduction_hypothesis/1,
-    diagnosis_problem/2
+    reduction_hypothesis/1
 ]).
 
 :- use_module(library(lists)).
@@ -78,10 +77,3 @@ observed_answer(q_bottom_burnt, yes) :- observed(bottom, burnt).
 observed_answer(q_bottom_burnt, no) :- observed(bottom, not_burnt).
 observed_answer(q_large_liquid_volume, yes) :- observed(liquid_volume, large).
 observed_answer(q_large_liquid_volume, no) :- observed(liquid_volume, normal).
-
-% ===== Diagnosis → Problem mapping =====
-
-diagnosis_problem(over_reduction_scorching, over_reduction).
-diagnosis_problem(over_reduction_concentration, over_reduction).
-diagnosis_problem(under_reduction_insufficient_time, under_reduction).
-diagnosis_problem(under_reduction_wrong_liquid_ratio, under_reduction).

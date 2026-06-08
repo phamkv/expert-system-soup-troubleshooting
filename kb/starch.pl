@@ -6,8 +6,7 @@
     question_hint/2,
     step/4,
     observed_answer/2,
-    starch_hypothesis/1,
-    diagnosis_problem/2
+    starch_hypothesis/1
 ]).
 
 :- use_module(library(lists)).
@@ -106,11 +105,3 @@ observed_answer(q_cooked_very_long, yes) :- observed(cook_time, long).
 observed_answer(q_cooked_very_long, no) :- observed(cook_time, short).
 observed_answer(q_sauce_is_dull, yes) :- observed(appearance, dull).
 observed_answer(q_sauce_is_dull, no) :- observed(appearance, not_dull).
-
-% ===== Diagnosis → Problem mapping =====
-
-diagnosis_problem(dry_starch_in_hot_liquid, lumpy_sauce).
-diagnosis_problem(insufficient_stirring, lumpy_sauce).
-diagnosis_problem(undercooked_starch, thin_sauce).
-diagnosis_problem(starch_overcooked, thin_sauce).
-diagnosis_problem(wrong_starch_type, dull_sauce).

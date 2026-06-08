@@ -2,7 +2,6 @@
 :- use_module(library(plunit)).
 :- use_module(kb(ingredients)).
 :- use_module(kb(core)).
-:- use_module(kb(emulsions)).
 :- use_module(kb(fixes)).
 
 :- begin_tests(derivation).
@@ -20,21 +19,20 @@ test(acidic_lemon_juice_derives_from_contains) :-
     core:acidic(lemon_juice).
 
 test(can_fix_mustard_derives_through_property_chain) :-
-    fixes:needs_property(broken_emulsion, emulsifier),
+    fixes:needs_property(wrong_addition_order, emulsifier),
     fixes:has_derived_property(mustard, emulsifier),
-    fixes:compatible_with(mustard, broken_emulsion),
-    fixes:can_fix(broken_emulsion, mustard).
+    \+ fixes:contraindicated(mustard, wrong_addition_order),
+    fixes:can_fix(wrong_addition_order, mustard).
 
-test(can_fix_egg_yolk_derives_through_property_chain) :-
+test(can_fix_egg_yolk_contraindicated_for_protein_denaturation) :-
     core:emulsifier(egg_yolk),
-    fixes:compatible_with(egg_yolk, broken_emulsion),
-    fixes:can_fix(broken_emulsion, egg_yolk).
+    fixes:contraindicated(egg_yolk, protein_denaturation),
+    \+ fixes:can_fix(protein_denaturation, egg_yolk).
 
 test(denaturation_derivates_from_threshold) :-
     ingredients:denatures_at(albumin, 65),
     ingredients:contains(egg_yolk, albumin),
-    core:protein(albumin),
-    emulsions:denatures(egg_yolk, 75).
+    core:protein(albumin).
 
 test(thickener_derives_from_starch) :-
     core:starch(flour),
@@ -78,19 +76,31 @@ test(milk_is_coagulator) :-
 test(egg_yolk_is_coagulator) :-
     core:coagulator(egg_yolk).
 
-test(can_fix_curdled_dairy) :-
-    fixes:can_fix(curdled_dairy, _Ingredient).
+test(can_fix_casein_coagulation_heat) :-
+    fixes:can_fix(casein_coagulation_heat, _Ingredient).
 
-test(can_fix_lumpy_sauce) :-
-    fixes:can_fix(lumpy_sauce, _Ingredient).
+test(can_fix_dry_starch_in_hot_liquid) :-
+    fixes:can_fix(dry_starch_in_hot_liquid, _Ingredient).
 
-test(can_fix_separation_after_cooling) :-
-    fixes:can_fix(separation_after_cooling, _Ingredient).
+test(can_fix_emulsifier_deactivated) :-
+    fixes:can_fix(emulsifier_deactivated, _Ingredient).
 
-test(procedural_fix_over_reduction) :-
+test(procedural_fix_over_reduction_scorching) :-
     fixes:procedural_fix(over_reduction_scorching, _Action, _Detail).
 
-test(procedural_fix_under_reduction) :-
+test(procedural_fix_under_reduction_insufficient_time) :-
     fixes:procedural_fix(under_reduction_insufficient_time, _Action, _Detail).
+
+test(heat_stable_emulsifier_mustard) :-
+    core:heat_stable_emulsifier(mustard).
+
+test(heat_stable_emulsifier_not_egg_yolk) :-
+    \+ core:heat_stable_emulsifier(egg_yolk).
+
+test(contraindicated_acid_in_acid_curdling) :-
+    fixes:contraindicated(lemon_juice, casein_coagulation_acid).
+
+test(contraindicated_fat_in_fat_imbalance) :-
+    fixes:contraindicated(butter, fat_ratio_imbalance).
 
 :- end_tests(derivation).

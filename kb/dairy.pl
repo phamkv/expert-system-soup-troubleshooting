@@ -6,8 +6,7 @@
     question_hint/2,
     step/4,
     observed_answer/2,
-    dairy_hypothesis/1,
-    diagnosis_problem/2
+    dairy_hypothesis/1
 ]).
 
 :- use_module(library(lists)).
@@ -110,11 +109,3 @@ observed_answer(q_sauce_is_greasy, yes) :- observed(texture, greasy).
 observed_answer(q_sauce_is_greasy, no) :- observed(texture, not_greasy).
 observed_answer(q_used_high_fat_dairy, yes) :- observed(fat_level, high).
 observed_answer(q_used_high_fat_dairy, no) :- observed(fat_level, low).
-
-% ===== Diagnosis → Problem mapping =====
-
-diagnosis_problem(casein_coagulation_heat, curdled_dairy).
-diagnosis_problem(casein_coagulation_acid, curdled_dairy).
-diagnosis_problem(inadequate_reduction, under_reduction).
-diagnosis_problem(excess_fat_content, excess_fat_dairy).
-diagnosis_problem(low_fat_content, thin_dairy).

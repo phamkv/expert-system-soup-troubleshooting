@@ -32,9 +32,9 @@ process_answer(QuestionID, Answer, Response) :-
     ).
 
 get_explanation(Diagnosis, json([chains=Chains, fixes=Fixes])) :-
-    findall(json([from=From, to=To, summary=Summary, detail=Detail]),
-            explain:step(From, To, Summary, Detail),
-            Chains),
+    explain:symptom(Symptom, Diagnosis),
+    explain:build_explanation(Symptom, Diagnosis, Steps),
+    explain:steps_to_json(Steps, Chains),
     get_fixes(Diagnosis, FixList),
     Fixes = FixList.
 
@@ -44,16 +44,13 @@ format_question(QuestionID, json([question_id=QuestionID, text=Text, type=Type, 
     diagnose:question_hint(QuestionID, Hint).
 
 format_diagnosis(Diagnosis, json([complete=true, diagnosis=Diagnosis, explanation=Explanation, suggestions=Suggestions, procedural_fixes=ProceduralFixes])) :-
-    findall(json([from=From, to=To, summary=Summary, detail=Detail]),
-            explain:step(From, To, Summary, Detail),
-            Explanation),
-    (   diagnose:diagnosis_problem(Diagnosis, Problem)
-    ->  findall(json([ingredient=Ingredient, detail=Detail]),
-                (can_fix(Problem, Ingredient),
-                 fix_detail(Ingredient, Problem, Detail)),
-                Suggestions)
-    ;   Suggestions = []
-    ),
+    explain:symptom(Symptom, Diagnosis),
+    explain:build_explanation(Symptom, Diagnosis, Steps),
+    explain:steps_to_json(Steps, Explanation),
+    findall(json([ingredient=Ingredient, detail=Detail]),
+            (can_fix(Diagnosis, Ingredient),
+             fix_detail(Ingredient, Diagnosis, Detail)),
+            Suggestions),
     findall(json([action=Action, detail=Detail]),
             procedural_fix(Diagnosis, Action, Detail),
             ProceduralFixes).
