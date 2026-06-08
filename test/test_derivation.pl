@@ -88,9 +88,9 @@ test(can_fix_separation_after_cooling) :-
     fixes:can_fix(separation_after_cooling, _Ingredient).
 
 test(procedural_fix_over_reduction) :-
-    fixes:procedural_fix(over_reduction, _Action, _Detail).
+    fixes:procedural_fix(over_reduction_scorching, _Action, _Detail).
 
 test(procedural_fix_under_reduction) :-
-    fixes:procedural_fix(under_reduction, _Action, _Detail).
+    fixes:procedural_fix(under_reduction_insufficient_time, _Action, _Detail).
 
 :- end_tests(derivation).

@@ -3,7 +3,8 @@
     ruled_out/1,
     diagnosis_reached/1,
     current_diagnosis/1,
-    possible_hypothesis/1
+    possible_hypothesis/1,
+    diagnosis_problem/2
 ]).
 
 :- use_module(library(lists)).
@@ -62,6 +63,14 @@ question_hint(Q, Hint) :-
     ;   starch:question_hint(Q, Hint)
     ;   reduction:question_hint(Q, Hint)
     ;   cooling:question_hint(Q, Hint)
+    ).
+
+diagnosis_problem(Diagnosis, Problem) :-
+    (   emulsions:diagnosis_problem(Diagnosis, Problem)
+    ;   dairy:diagnosis_problem(Diagnosis, Problem)
+    ;   starch:diagnosis_problem(Diagnosis, Problem)
+    ;   reduction:diagnosis_problem(Diagnosis, Problem)
+    ;   cooling:diagnosis_problem(Diagnosis, Problem)
     ).
 
 ruled_out(Hypothesis) :-

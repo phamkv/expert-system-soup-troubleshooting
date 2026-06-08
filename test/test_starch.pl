@@ -9,7 +9,7 @@
 
 test(starch_hypotheses_count) :-
     findall(H, starch:starch_hypothesis(H), Hyps),
-    length(Hyps, 3).
+    length(Hyps, 5).
 
 test(starch_symptoms_map_to_hypotheses) :-
     starch:symptom(lumpy_sauce, dry_starch_in_hot_liquid),

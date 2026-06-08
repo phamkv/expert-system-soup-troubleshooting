@@ -9,7 +9,8 @@
     question_hint/2,
     step/4,
     observed_answer/2,
-    emulsion_hypothesis/1
+    emulsion_hypothesis/1,
+    diagnosis_problem/2
 ]).
 
 :- use_module(library(lists)).
@@ -110,3 +111,10 @@ observed_answer(q_added_oil_slowly, yes) :- observed(added_oil_slowly, yes).
 observed_answer(q_added_oil_slowly, no) :- observed(added_oil_slowly, no).
 observed_answer(q_more_oil_than_liquid, yes) :- observed(oil_ratio, high).
 observed_answer(q_more_oil_than_liquid, no) :- observed(oil_ratio, normal).
+
+% ===== Diagnosis → Problem mapping =====
+
+diagnosis_problem(protein_denaturation, broken_emulsion).
+diagnosis_problem(insufficient_emulsifier, broken_emulsion).
+diagnosis_problem(wrong_addition_order, broken_emulsion).
+diagnosis_problem(fat_ratio_imbalance, broken_emulsion).

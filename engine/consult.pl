@@ -47,10 +47,13 @@ format_diagnosis(Diagnosis, json([complete=true, diagnosis=Diagnosis, explanatio
     findall(json([from=From, to=To, summary=Summary, detail=Detail]),
             explain:step(From, To, Summary, Detail),
             Explanation),
-    findall(json([ingredient=Ingredient, detail=Detail]),
-            (can_fix(Diagnosis, Ingredient),
-             fix_detail(Ingredient, Diagnosis, Detail)),
-            Suggestions),
+    (   diagnose:diagnosis_problem(Diagnosis, Problem)
+    ->  findall(json([ingredient=Ingredient, detail=Detail]),
+                (can_fix(Problem, Ingredient),
+                 fix_detail(Ingredient, Problem, Detail)),
+                Suggestions)
+    ;   Suggestions = []
+    ),
     findall(json([action=Action, detail=Detail]),
             procedural_fix(Diagnosis, Action, Detail),
             ProceduralFixes).
@@ -72,6 +75,10 @@ question_to_observation(q_added_acid, yes, acid_ingredient, yes).
 question_to_observation(q_added_acid, no, acid_ingredient, no).
 question_to_observation(q_heated_above_simmer, yes, heated_above_simmer, yes).
 question_to_observation(q_heated_above_simmer, no, heated_above_simmer, no).
+question_to_observation(q_sauce_is_greasy, yes, texture, greasy).
+question_to_observation(q_sauce_is_greasy, no, texture, not_greasy).
+question_to_observation(q_used_high_fat_dairy, yes, fat_level, high).
+question_to_observation(q_used_high_fat_dairy, no, fat_level, low).
 
 % Starch observations
 question_to_observation(q_sauce_is_lumpy, yes, texture, lumpy).
@@ -80,15 +87,27 @@ question_to_observation(q_made_roux_first, yes, roux_made, yes).
 question_to_observation(q_made_roux_first, no, roux_made, no).
 question_to_observation(q_thin_sauce, yes, thickness, thin).
 question_to_observation(q_thin_sauce, no, thickness, not_thin).
+question_to_observation(q_cooked_very_long, yes, cook_time, long).
+question_to_observation(q_cooked_very_long, no, cook_time, short).
+question_to_observation(q_sauce_is_dull, yes, appearance, dull).
+question_to_observation(q_sauce_is_dull, no, appearance, not_dull).
 
 % Reduction observations
 question_to_observation(q_tastes_bitter, yes, taste, bitter).
 question_to_observation(q_tastes_bitter, no, taste, not_bitter).
 question_to_observation(q_feels_watery, yes, texture, watery).
 question_to_observation(q_feels_watery, no, texture, not_watery).
+question_to_observation(q_bottom_burnt, yes, bottom, burnt).
+question_to_observation(q_bottom_burnt, no, bottom, not_burnt).
+question_to_observation(q_large_liquid_volume, yes, liquid_volume, large).
+question_to_observation(q_large_liquid_volume, no, liquid_volume, normal).
 
 % Cooling observations
 question_to_observation(q_oil_layer_when_cold, yes, oil_layer_cold, yes).
 question_to_observation(q_oil_layer_when_cold, no, oil_layer_cold, no).
 question_to_observation(q_was_stable_when_warm, yes, stable_warm, yes).
 question_to_observation(q_was_stable_when_warm, no, stable_warm, no).
+question_to_observation(q_used_emulsifier, yes, emulsifier_used, yes).
+question_to_observation(q_used_emulsifier, no, emulsifier_used, no).
+question_to_observation(q_cooled_quickly, yes, cooling_rate, fast).
+question_to_observation(q_cooled_quickly, no, cooling_rate, slow).

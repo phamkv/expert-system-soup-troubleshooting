@@ -9,7 +9,7 @@
 
 test(dairy_hypotheses_count) :-
     findall(H, dairy:dairy_hypothesis(H), Hyps),
-    length(Hyps, 3).
+    length(Hyps, 5).
 
 test(dairy_symptoms_map_to_hypotheses) :-
     dairy:symptom(grainy_texture, casein_coagulation_heat),

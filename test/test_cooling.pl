@@ -9,11 +9,13 @@
 
 test(cooling_hypotheses_count) :-
     findall(H, cooling:cooling_hypothesis(H), Hyps),
-    length(Hyps, 2).
+    length(Hyps, 4).
 
 test(cooling_symptoms) :-
     cooling:symptom(oil_layer_cold, fat_solidification),
-    cooling:symptom(oil_layer_cold, emulsifier_deactivated).
+    cooling:symptom(oil_layer_cold, emulsifier_deactivated),
+    cooling:symptom(oil_layer_cold, insufficient_emulsifier_cold),
+    cooling:symptom(oil_layer_cold, improper_cooling_rate).
 
 test(cooling_question_implication_completeness) :-
     forall(
@@ -43,19 +45,32 @@ test(cooling_observation_mappings) :-
     session:reset_consultation.
 
 test(emulsifier_deactivated_diagnosis) :-
-    session:reset_consultation,
-    consult:start_consultation(cooling, json(Fields1)),
-    memberchk(question_id=Q1, Fields1),
-    consult:process_answer(Q1, yes, json(Fields2)),
-    memberchk(complete=true, Fields2),
-    memberchk(diagnosis=emulsifier_deactivated, Fields2).
+    drive_cooling_diagnosis(emulsifier_deactivated).
 
 test(fat_solidification_diagnosis) :-
+    drive_cooling_diagnosis(fat_solidification).
+
+test(insufficient_emulsifier_cold_diagnosis) :-
+    drive_cooling_diagnosis(insufficient_emulsifier_cold).
+
+test(improper_cooling_rate_diagnosis) :-
+    drive_cooling_diagnosis(improper_cooling_rate).
+
+drive_cooling_diagnosis(Target) :-
     session:reset_consultation,
     consult:start_consultation(cooling, json(Fields1)),
     memberchk(question_id=Q1, Fields1),
-    consult:process_answer(Q1, no, json(Fields2)),
-    memberchk(complete=true, Fields2),
-    memberchk(diagnosis=fat_solidification, Fields2).
+    drive_to_target(Q1, Target).
+
+drive_to_target(Q, Target) :-
+    diagnose:question_implication(Q, Answer, Implied),
+    member(Target, Implied),
+    !,
+    consult:process_answer(Q, Answer, json(Fields)),
+    (   memberchk(complete=true, Fields)
+    ->  memberchk(diagnosis=Target, Fields)
+    ;   memberchk(question_id=NextQ, Fields),
+        drive_to_target(NextQ, Target)
+    ).
 
 :- end_tests(cooling).

@@ -10,11 +10,13 @@
 
 test(reduction_hypotheses_count) :-
     findall(H, reduction:reduction_hypothesis(H), Hyps),
-    length(Hyps, 2).
+    length(Hyps, 4).
 
 test(reduction_symptoms) :-
-    reduction:symptom(bitter_taste, over_reduction),
-    reduction:symptom(watery_mouthfeel, under_reduction).
+    reduction:symptom(bitter_taste, over_reduction_scorching),
+    reduction:symptom(bitter_taste, over_reduction_concentration),
+    reduction:symptom(watery_mouthfeel, under_reduction_insufficient_time),
+    reduction:symptom(watery_mouthfeel, under_reduction_wrong_liquid_ratio).
 
 test(reduction_question_implication_completeness) :-
     forall(
@@ -29,8 +31,8 @@ test(reduction_all_questions_have_text_and_hint) :-
     ).
 
 test(reduction_step_annotations) :-
-    reduction:step(bitter_taste, over_reduction, _, _),
-    reduction:step(watery_mouthfeel, under_reduction, _, _).
+    reduction:step(bitter_taste, over_reduction_concentration, _, _),
+    reduction:step(watery_mouthfeel, under_reduction_insufficient_time, _, _).
 
 test(reduction_observation_mappings) :-
     session:reset_consultation,
@@ -39,25 +41,29 @@ test(reduction_observation_mappings) :-
     session:reset_consultation.
 
 test(procedural_fix_for_over_reduction) :-
-    fixes:procedural_fix(over_reduction, _, _).
+    fixes:procedural_fix(over_reduction_scorching, _, _).
 
 test(procedural_fix_for_under_reduction) :-
-    fixes:procedural_fix(under_reduction, _, _).
+    fixes:procedural_fix(under_reduction_insufficient_time, _, _).
 
 test(over_reduction_diagnosis) :-
     session:reset_consultation,
     consult:start_consultation(reduction, json(Fields)),
     memberchk(question_id=Q1, Fields),
     consult:process_answer(Q1, yes, json(Fields2)),
-    memberchk(complete=true, Fields2),
-    memberchk(diagnosis=over_reduction, Fields2).
+    memberchk(question_id=Q2, Fields2),
+    consult:process_answer(Q2, yes, json(Fields3)),
+    memberchk(complete=true, Fields3),
+    memberchk(diagnosis=over_reduction_scorching, Fields3).
 
 test(under_reduction_diagnosis) :-
     session:reset_consultation,
     consult:start_consultation(reduction, json(Fields)),
     memberchk(question_id=Q1, Fields),
     consult:process_answer(Q1, no, json(Fields2)),
-    memberchk(complete=true, Fields2),
-    memberchk(diagnosis=under_reduction, Fields2).
+    memberchk(question_id=Q2, Fields2),
+    consult:process_answer(Q2, yes, json(Fields3)),
+    memberchk(complete=true, Fields3),
+    memberchk(diagnosis=under_reduction_wrong_liquid_ratio, Fields3).
 
 :- end_tests(reduction).

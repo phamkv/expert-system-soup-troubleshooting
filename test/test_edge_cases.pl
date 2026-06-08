@@ -68,6 +68,6 @@ test(unsure_category_includes_all_hypotheses) :-
     consult:start_consultation(unsure, _),
     findall(H, diagnose:live_hypothesis(H), Hyps),
     length(Hyps, Count),
-    Count >= 10.
+    Count >= 18.
 
 :- end_tests(edge_cases).
