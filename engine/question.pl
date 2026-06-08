@@ -1,6 +1,5 @@
 :- module(question, [
     best_question/1,
-    live_hypothesis/1,
     candidate_question/2,
     question_score/4,
     entropy/3,
@@ -8,19 +7,9 @@
 ]).
 
 :- use_module(library(lists)).
-
-live_hypothesis(H) :-
-    possible_hypothesis(H),
-    \+ ruled_out(H).
-
-ruled_out(Hypothesis) :-
-    possible_hypothesis(Hypothesis),
-    \+ consistent_with_observations(Hypothesis).
-
-consistent_with_observations(Hypothesis) :-
-    question_implication(Q, Answer, ImpliedHypotheses),
-    member(Hypothesis, ImpliedHypotheses),
-    observed_answer(Q, Answer).
+:- use_module(server(session)).
+:- use_module(kb(emulsions)).
+:- use_module(engine(diagnose)).
 
 best_question(Question) :-
     findall(H, live_hypothesis(H), LiveHypotheses),
@@ -29,11 +18,14 @@ best_question(Question) :-
     Total > 1,
     candidate_question(Question, LiveHypotheses),
     question_score(Question, LiveHypotheses, Total, Score),
-    \+ (candidate_question(OtherQ, LiveHypotheses),
-        OtherQ \= Question,
-        \+ already_asked(OtherQ),
-        question_score(OtherQ, LiveHypotheses, Total, OtherScore),
-        OtherScore > Score)).
+    \+ worse_question(Question, LiveHypotheses, Total, Score).
+
+worse_question(Question, LiveHypotheses, Total, Score) :-
+    candidate_question(OtherQ, LiveHypotheses),
+    OtherQ \= Question,
+    \+ already_asked(OtherQ),
+    question_score(OtherQ, LiveHypotheses, Total, OtherScore),
+    OtherScore > Score.
 
 candidate_question(Q, LiveHypotheses) :-
     question_implication(Q, _, ImpliedHypotheses),
@@ -51,7 +43,7 @@ question_score(Q, LiveHypotheses, Total, Score) :-
         BranchCounts),
     entropy(BranchCounts, Total, Score).
 
-possible_answer(Q, yes).
+possible_answer(_Q, yes).
 possible_answer(Q, no) :-
     question_implication(Q, no, _).
 

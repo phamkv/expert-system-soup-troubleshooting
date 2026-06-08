@@ -1,12 +1,13 @@
 :- module(core, [
     protein/1,
     sauce_type/2,
-    possible_hypothesis/1,
     emulsifier/1,
     acidic/1,
     thickener/1,
     starch/1
 ]).
+
+:- use_module(kb(ingredients)).
 
 % Layer 1: Base types - proteins that can denature
 protein(lecithin).
@@ -20,10 +21,6 @@ sauce_type(gravy, starch_thickened).
 sauce_type(cream_sauce, dairy).
 sauce_type(vinaigrette, emulsion).
 sauce_type(mayonnaise, emulsion).
-
-% Hypothesis space - any symptom(_, H) is a possible hypothesis
-possible_hypothesis(H) :-
-    symptom(_, H).
 
 % Layer 2: Derived properties
 emulsifier(X) :- contains(X, lecithin).

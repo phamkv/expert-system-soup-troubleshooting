@@ -6,14 +6,12 @@
 ]).
 
 :- use_module(library(http/http_json)).
-:- use_module(library(http/http_client)).
 
 start_handler(Request) :-
     http_read_json_dict(Request, Dict),
-    (   get_dict(category, Dict, CategoryAtom)
-    ->  atom_string(Category, CategoryAtom)
-    ;   memberchk(method(options), Request)
-    ->  cors_reply(options)
+    (   get_dict(category, Dict, CategoryString)
+    ->  atom_string(Category, CategoryString)
+    ;   Category = emulsion
     ),
     (   (Category = emulsion ; Category = unsure)
     ->  start_consultation(Category, Response),
@@ -24,11 +22,12 @@ start_handler(Request) :-
 
 answer_handler(Request) :-
     http_read_json_dict(Request, Dict),
-    (   get_dict(question_id, Dict, QuestionIDAtom),
-        get_dict(answer, Dict, AnswerAtom)
-    ->  atom_string(QuestionID, QuestionIDAtom),
-        atom_string(Answer, AnswerAtom)
-    ;   reply_json(json([error=invalid_request, message='Requires question_id and answer']), [status(400)])
+    (   get_dict(question_id, Dict, QuestionIDString),
+        get_dict(answer, Dict, AnswerString)
+    ->  atom_string(QuestionID, QuestionIDString),
+        atom_string(Answer, AnswerString)
+    ;   atom_string(QuestionID, ''), atom_string(Answer, ''),
+        reply_json(json([error=invalid_request, message='Requires question_id and answer']), [status(400)])
     ),
     process_answer(QuestionID, Answer, Response),
     reply_json(Response),
@@ -38,7 +37,7 @@ reset_handler(_Request) :-
     reset_consultation,
     reply_json(json([status=reset])).
 
-explain_handler(Request) :-
+explain_handler(_Request) :-
     (   current_diagnosis(Diagnosis)
     ->  get_explanation(Diagnosis, Response),
         reply_json(Response)

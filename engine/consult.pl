@@ -7,6 +7,12 @@
 ]).
 
 :- use_module(library(lists)).
+:- use_module(server(session)).
+:- use_module(kb(emulsions)).
+:- use_module(kb(fixes)).
+:- use_module(engine(question)).
+:- use_module(engine(diagnose)).
+:- use_module(engine(explain)).
 
 start_consultation(Category, Response) :-
     reset_consultation,
@@ -14,9 +20,8 @@ start_consultation(Category, Response) :-
     ->  true
     ;   Category = unsure
     ->  true
-    ;   Category = emulsion
+    ;   true
     ),
-    findall(H, possible_hypothesis(H), _LiveHypotheses),
     best_question(Question),
     format_question(Question, Response).
 
@@ -48,9 +53,7 @@ format_diagnosis(Diagnosis, json([complete=true, diagnosis=Diagnosis, explanatio
             Explanation),
     findall(json([ingredient=Ingredient, detail=Detail]),
             (can_fix(broken_emulsion, Ingredient),
-             catch(fix_detail(Ingredient, broken_emulsion, Detail),
-                   _,
-                   Detail='')),
+             fix_detail(Ingredient, broken_emulsion, Detail)),
             Suggestions).
 
 question_to_observation(q_surface_oily, yes, surface, oily).

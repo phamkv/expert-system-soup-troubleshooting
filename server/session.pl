@@ -1,4 +1,12 @@
-:- module(session, [record_observation/2, mark_asked/1, reset_consultation/0, get_observations/1, get_asked_questions/1]).
+:- module(session, [
+    observed/2,
+    already_asked/1,
+    record_observation/2,
+    mark_asked/1,
+    reset_consultation/0,
+    get_observations/1,
+    get_asked_questions/1
+]).
 
 :- dynamic observed/2.
 :- dynamic already_asked/1.

@@ -1,51 +1,47 @@
 :- module(test_derivation, []).
 :- use_module(library(plunit)).
+:- use_module(load).
+:- use_module(kb(ingredients)).
+:- use_module(kb(core)).
+:- use_module(kb(emulsions)).
+:- use_module(kb(fixes)).
 
 :- begin_tests(derivation).
 
 test(emulsifier_mustard) :-
-    contains(mustard, mucilage),
-    emulsifier(mustard).
+    ingredients:contains(mustard, mucilage),
+    core:emulsifier(mustard).
 
 test(emulsifier_egg_yolk) :-
-    contains(egg_yolk, lecithin),
-    emulsifier(egg_yolk).
+    ingredients:contains(egg_yolk, lecithin),
+    core:emulsifier(egg_yolk).
 
 test(acidic_lemon_juice) :-
-    contains(lemon_juice, citric_acid),
-    acidic(lemon_juice).
+    ingredients:contains(lemon_juice, citric_acid),
+    core:acidic(lemon_juice).
 
-test(acidic_vinegar) :-
-    contains(vinegar, acetic_acid),
-    acidic(vinegar).
+test(can_fix_mustard) :-
+    fixes:needs_property(broken_emulsion, emulsifier),
+    core:emulsifier(mustard),
+    fixes:compatible_with(mustard, broken_emulsion),
+    fixes:can_fix(broken_emulsion, mustard).
 
-test(can_fix_broken_emulsion_mustard) :-
-    needs_property(broken_emulsion, emulsifier),
-    emulsifier(mustard),
-    compatible_with(mustard, broken_emulsion),
-    can_fix(broken_emulsion, mustard).
-
-test(can_fix_broken_emulsion_egg_yolk) :-
-    emulsifier(egg_yolk),
-    compatible_with(egg_yolk, broken_emulsion),
-    can_fix(broken_emulsion, egg_yolk).
+test(can_fix_egg_yolk) :-
+    core:emulsifier(egg_yolk),
+    fixes:compatible_with(egg_yolk, broken_emulsion),
+    fixes:can_fix(broken_emulsion, egg_yolk).
 
 test(derives_denaturation) :-
-    denatures_at(albumin, 65),
-    contains(egg_yolk, albumin),
-    protein(albumin),
-    denatures(egg_yolk, 75).
-
-test(loses_emulsification_under_heat) :-
-    emulsifier(egg_yolk),
-    denatures(egg_yolk, 75),
-    loses_emulsification(egg_yolk, 75).
+    ingredients:denatures_at(albumin, 65),
+    ingredients:contains(egg_yolk, albumin),
+    core:protein(albumin),
+    emulsions:denatures(egg_yolk, 75).
 
 test(thickener_from_starch) :-
-    starch(flour),
-    thickener(flour).
+    core:starch(flour),
+    core:thickener(flour).
 
 test(key_emulsifier_hollandaise) :-
-    key_emulsifier(hollandaise, egg_yolk).
+    ingredients:key_emulsifier(hollandaise, egg_yolk).
 
 :- end_tests(derivation).

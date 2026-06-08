@@ -9,6 +9,10 @@
     fix_detail/3
 ]).
 
+:- use_module(kb(core)).
+:- use_module(kb(ingredients)).
+:- use_module(server(session)).
+
 can_fix(Problem, Ingredient) :-
     needs_property(Problem, Property),
     has_derived_property(Ingredient, Property),
@@ -50,8 +54,8 @@ incompatible(lemon_juice, broken_emulsion) :-
 
 % Fix details for the discovery view
 fix_detail(mustard, broken_emulsion,
-    'Contains mucilage, a natural emulsifier that can rebind oil and water phases. Whisk 1 tsp Dijon mustard into the broken sauce over low heat.')).
+    'Contains mucilage, a natural emulsifier that can rebind oil and water phases. Whisk 1 tsp Dijon mustard into the broken sauce over low heat.').
 fix_detail(egg_yolk, broken_emulsion,
-    'Contains lecithin — the same emulsifier that was destroyed. Start with a fresh yolk and slowly whisk the broken sauce into it.').
+    'Contains lecithin -- the same emulsifier that was destroyed. Start with a fresh yolk and slowly whisk the broken sauce into it.').
 fix_detail(lemon_juice, broken_emulsion,
     'Its acidity can help re-establish the emulsion interface. Add a few drops while whisking vigorously.').

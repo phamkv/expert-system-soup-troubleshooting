@@ -1,22 +1,26 @@
 :- module(diagnose, [
-    ruled_out/1,
-    consistent_with_observations/1,
     live_hypothesis/1,
+    ruled_out/1,
     diagnosis_reached/1,
     current_diagnosis/1,
-    observed_answer/2
+    possible_hypothesis/1
 ]).
 
 :- use_module(library(lists)).
+:- use_module(server(session)).
+:- use_module(kb(emulsions)).
 
+possible_hypothesis(H) :-
+    symptom(_, H).
+
+% A hypothesis is ruled out if there exists an already-asked question
+% where the user's answer's implication list does NOT contain this hypothesis.
 ruled_out(Hypothesis) :-
     possible_hypothesis(Hypothesis),
-    \+ consistent_with_observations(Hypothesis).
-
-consistent_with_observations(Hypothesis) :-
-    question_implication(Q, Answer, ImpliedHypotheses),
-    member(Hypothesis, ImpliedHypotheses),
-    observed_answer(Q, Answer).
+    already_asked(Q),
+    observed_answer(Q, GivenAnswer),
+    question_implication(Q, GivenAnswer, ImpliedHypotheses),
+    \+ member(Hypothesis, ImpliedHypotheses).
 
 live_hypothesis(H) :-
     possible_hypothesis(H),

@@ -4,24 +4,26 @@
 ]).
 
 :- use_module(library(lists)).
+:- use_module(kb(emulsions)).
+:- use_module(kb(fixes)).
 
 build_explanation(Symptom, RootCause, Steps) :-
     findall(step(From, To, Summary, Detail),
             chain_step(Symptom, RootCause, From, To, Summary, Detail),
-            StepsRaw),
-    Steps = StepsRaw.
+            Steps).
 
 chain_step(Symptom, RootCause, From, To, Summary, Detail) :-
     step(From, To, Summary, Detail),
     step_connects(Symptom, RootCause, From, To).
 
-step_connects(Symptom, _, Symptom, _) :-
-    step(Symptom, _, _, _).
+step_connects(Symptom, _, Symptom, To) :-
+    step(Symptom, To, _, _).
 step_connects(Symptom, RootCause, From, To) :-
     step(From, To, _, _),
-    step_connects(Symptom, RootCause, Symptom, From).
-step_connects(_, RootCause, _, RootCause) :-
-    step(_, RootCause, _, _).
+    From \= Symmetric,
+    step_connects(Symptom, RootCause, Symmetric, From).
+step_connects(_, RootCause, From, RootCause) :-
+    step(From, RootCause, _, _).
 
 get_fixes(Diagnosis, Fixes) :-
     findall(fix(Ingredient, Detail),
