@@ -1,0 +1,18 @@
+All changes implemented. Here's a summary of what was updated:
+Bug fixes:
+- protein(lecithin). — fixed missing parenthesis
+- denatures(Ingredient, Temp) — fixed argument order flip in loses_emulsification
+- \+ compatible_with(...) — moved negation from rule head to body
+- causes(acid_plus_heat_on_casein, ...) — bound free variables through observed/2
+- temp_exceeds/2 — added utility predicate definition
+Foundations defined:
+- key_emulsifier/2 + key_ingredient/2 + key_thickener/2 — simple lookup facts (Foundation 1)
+- symptom/2 hypothesis space — 2-4 root-cause hypotheses per family (Foundation 2)
+- question_implication/3 + best_question/1 with entropy scoring (Foundation 3)
+- step/4 explanation annotation layer (Foundation 4)
+- Session state predicates: observed/2, already_asked/1, ruled_out/1, observed_answer/2
+Design decisions applied:
+- All questions are yes_no only, about observable symptoms
+- API updated: "unsure" category, yes/no answers only
+- File structure updated: domain KB modules co-locate rules + symptoms + questions + explanations
+- Phased delivery restructured: question selection moves to P1, sessions/undo deferred

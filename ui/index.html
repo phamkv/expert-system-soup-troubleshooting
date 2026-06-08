@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sauce &amp; Emulsion Troubleshooting</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+</head>
+<body class="bg-stone-50 min-h-screen" x-data="app()" x-init="init()">
+
+    <!-- Start Over button - always visible -->
+    <div class="fixed top-4 right-4 z-50">
+        <button @click="resetConsultation()"
+                class="bg-amber-600 hover:bg-amber-700 text-white px-4 py-2 rounded-lg shadow-md text-sm font-medium transition-colors">
+            Start Over
+        </button>
+    </div>
+
+    <!-- Landing Page -->
+    <div x-show="currentView === 'landing'" x-transition class="max-w-2xl mx-auto px-4 py-16">
+        <h1 class="text-3xl font-bold text-stone-800 mb-2">Sauce & Emulsion Troubleshooting</h1>
+        <p class="text-stone-600 mb-8">What kind of sauce problem are you having?</p>
+
+        <div class="space-y-4">
+            <button @click="startCategory('emulsion')"
+                    class="w-full text-left p-6 bg-white rounded-xl border-2 border-amber-200 hover:border-amber-400 hover:shadow-md transition-all">
+                <div class="flex items-center gap-4">
+                    <span class="text-4xl">🥄</span>
+                    <div>
+                        <h2 class="text-xl font-semibold text-stone-800">Broken Emulsion</h2>
+                        <p class="text-stone-500 text-sm">Hollandaise, mayonnaise, vinaigrette — separated, oily, won't come together</p>
+                    </div>
+                </div>
+            </button>
+
+            <button @click="startCategory('unsure')"
+                    class="w-full text-left p-6 bg-white rounded-xl border-2 border-stone-200 hover:border-stone-400 hover:shadow-md transition-all">
+                <div class="flex items-center gap-4">
+                    <span class="text-4xl">🤔</span>
+                    <div>
+                        <h2 class="text-xl font-semibold text-stone-800">I'm not sure</h2>
+                        <p class="text-stone-500 text-sm">I'll ask broader questions to help figure out what's wrong</p>
+                    </div>
+                </div>
+            </button>
+        </div>
+    </div>
+
+    <!-- Question Wizard -->
+    <div x-show="currentView === 'question'" x-transition class="max-w-2xl mx-auto px-4 py-16">
+        <div class="mb-4 text-stone-400 text-sm">
+            Step <span x-text="stepCount"></span>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-2xl font-semibold text-stone-800 mb-6" x-text="currentQuestion.text"></h2>
+
+            <!-- Hint box - always visible -->
+            <div class="bg-amber-50 border border-amber-200 rounded-lg p-4 mb-6">
+                <p class="text-amber-800 text-sm" x-text="currentQuestion.hint"></p>
+            </div>
+
+            <div class="flex gap-4">
+                <button @click="answerQuestion('yes')"
+                        class="flex-1 py-3 px-6 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg font-medium text-lg transition-colors">
+                    Yes
+                </button>
+                <button @click="answerQuestion('no')"
+                        class="flex-1 py-3 px-6 bg-red-600 hover:bg-red-700 text-white rounded-lg font-medium text-lg transition-colors">
+                    No
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Diagnosis / Discovery View -->
+    <div x-show="currentView === 'diagnosis'" x-transition class="max-w-2xl mx-auto px-4 py-16">
+        <div class="bg-white rounded-xl shadow-lg p-8">
+            <h1 class="text-2xl font-bold text-stone-800 mb-2">DIAGNOSIS</h1>
+            <h2 class="text-xl font-semibold text-amber-700 mb-6" x-text="diagnosis.name"></h2>
+
+            <!-- Causal Chain -->
+            <div class="mb-8">
+                <h3 class="text-lg font-semibold text-stone-700 mb-4">How we got here:</h3>
+                <template x-for="(step, idx) in diagnosis.chain" :key="idx">
+                    <div class="mb-4">
+                        <div class="flex items-start gap-3">
+                            <div class="w-6 h-6 rounded-full bg-amber-500 text-white flex items-center justify-center text-xs font-bold mt-0.5" x-text="idx + 1"></div>
+                            <div>
+                                <p class="font-medium text-stone-800" x-text="step.summary"></p>
+                                <p class="text-sm text-stone-500" x-text="step.detail"></p>
+                            </div>
+                        </div>
+                        <div x-show="idx < diagnosis.chain.length - 1" class="ml-3 my-2 border-l-2 border-amber-200 h-4"></div>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Fixes -->
+            <div x-show="diagnosis.suggestions.length > 0" class="mb-6">
+                <h3 class="text-lg font-semibold text-stone-700 mb-4">Fixes:</h3>
+                <div class="space-y-3">
+                    <template x-for="(fix, idx) in diagnosis.suggestions" :key="idx">
+                        <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-4">
+                            <p class="font-semibold text-emerald-800" x-text="fix.ingredient"></p>
+                            <p class="text-sm text-emerald-700" x-text="fix.detail"></p>
+                        </div>
+                    </template>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function app() {
+            return {
+                currentView: 'landing',
+                currentQuestion: { id: '', text: '', hint: '' },
+                diagnosis: { name: '', chain: [], suggestions: [] },
+                stepCount: 0,
+
+                async init() {},
+
+                async startCategory(category) {
+                    const res = await fetch('/start', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ category: category })
+                    });
+                    const data = await res.json();
+                    this.currentQuestion = {
+                        id: data.question_id,
+                        text: data.text,
+                        hint: data.hint
+                    };
+                    this.stepCount = 1;
+                    this.currentView = 'question';
+                },
+
+                async answerQuestion(answer) {
+                    const res = await fetch('/answer', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            question_id: this.currentQuestion.id,
+                            answer: answer
+                        })
+                    });
+                    const data = await res.json();
+
+                    if (data.complete) {
+                        this.diagnosis = {
+                            name: data.diagnosis,
+                            chain: (data.explanation || []).map(s => ({
+                                from: s.from,
+                                to: s.to,
+                                summary: s.summary,
+                                detail: s.detail
+                            })),
+                            suggestions: (data.suggestions || []).map(s => ({
+                                ingredient: s.ingredient,
+                                detail: s.detail
+                            }))
+                        };
+                        this.currentView = 'diagnosis';
+                    } else {
+                        this.currentQuestion = {
+                            id: data.question_id,
+                            text: data.text,
+                            hint: data.hint
+                        };
+                        this.stepCount++;
+                        this.currentView = 'question';
+                    }
+                },
+
+                async resetConsultation() {
+                    await fetch('/reset', { method: 'POST' });
+                    this.currentView = 'landing';
+                    this.currentQuestion = { id: '', text: '', hint: '' };
+                    this.diagnosis = { name: '', chain: [], suggestions: [] };
+                    this.stepCount = 0;
+                }
+            };
+        }
+    </script>
+</body>
+</html>
