@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sauce &amp; Emulsion Troubleshooting</title>
+    <title>Sauce, Soup &amp; Emulsion Troubleshooting</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 </head>
@@ -19,8 +19,8 @@
 
     <!-- Landing Page -->
     <div x-show="currentView === 'landing'" x-transition class="max-w-2xl mx-auto px-4 py-16">
-        <h1 class="text-3xl font-bold text-stone-800 mb-2">Sauce & Emulsion Troubleshooting</h1>
-        <p class="text-stone-600 mb-8">What kind of sauce problem are you having?</p>
+        <h1 class="text-3xl font-bold text-stone-800 mb-2">Sauce, Soup & Emulsion Troubleshooting</h1>
+        <p class="text-stone-600 mb-8">What kind of problem are you having with your soup or sauce?</p>
 
         <div class="space-y-4">
             <button @click="startCategory('emulsion')"
@@ -28,8 +28,8 @@
                 <div class="flex items-center gap-4">
                     <span class="text-4xl">🥄</span>
                     <div>
-                        <h2 class="text-xl font-semibold text-stone-800">Broken Emulsion</h2>
-                        <p class="text-stone-500 text-sm">Hollandaise, mayonnaise, vinaigrette — separated, oily, won't come together</p>
+                        <h2 class="text-xl font-semibold text-stone-800">Separated / Has an oily layer (Broken Emulsion)</h2>
+                        <p class="text-stone-500 text-sm">Hollandaise, mayonnaise, vinaigrette — separated, oily, won't come together. Also applies to creamy soups.</p>
                     </div>
                 </div>
             </button>
@@ -39,8 +39,8 @@
                 <div class="flex items-center gap-4">
                     <span class="text-4xl">🥛</span>
                     <div>
-                        <h2 class="text-xl font-semibold text-stone-800">Curdled Dairy Sauce</h2>
-                        <p class="text-stone-500 text-sm">Cream sauce, bechamel — grainy, separated, curdled texture</p>
+                        <h2 class="text-xl font-semibold text-stone-800">Grainy, gritty, or split (Curdled Dairy)</h2>
+                        <p class="text-stone-500 text-sm">Cream sauce, bechamel, creamy soups — grainy, separated, curdled texture</p>
                     </div>
                 </div>
             </button>
@@ -50,8 +50,8 @@
                 <div class="flex items-center gap-4">
                     <span class="text-4xl">🍲</span>
                     <div>
-                        <h2 class="text-xl font-semibold text-stone-800">Lumpy Starch Sauce</h2>
-                        <p class="text-stone-500 text-sm">Gravy, bechamel — lumpy, thin, won't thicken properly</p>
+                        <h2 class="text-xl font-semibold text-stone-800">Too thin, lumpy, or dull (Starch Thickening)</h2>
+                        <p class="text-stone-500 text-sm">Gravy, bechamel, soups — lumpy, thin, won't thicken properly</p>
                     </div>
                 </div>
             </button>
@@ -61,8 +61,8 @@
                 <div class="flex items-center gap-4">
                     <span class="text-4xl">🔥</span>
                     <div>
-                        <h2 class="text-xl font-semibold text-stone-800">Over/Under-Reduced Sauce</h2>
-                        <p class="text-stone-500 text-sm">Too bitter from over-reduction, or too watery from under-reduction</p>
+                        <h2 class="text-xl font-semibold text-stone-800">Too bitter or too watery (Over/Under-Reduced)</h2>
+                        <p class="text-stone-500 text-sm">Too bitter from over-reduction, or too watery from under-reduction. Applies to soups and sauces.</p>
                     </div>
                 </div>
             </button>
@@ -72,8 +72,8 @@
                 <div class="flex items-center gap-4">
                     <span class="text-4xl">❄️</span>
                     <div>
-                        <h2 class="text-xl font-semibold text-stone-800">Separated After Cooling</h2>
-                        <p class="text-stone-500 text-sm">Sauce looked fine warm but separated or split when cooled</p>
+                        <h2 class="text-xl font-semibold text-stone-800">Split or oily after cooling (Separated After Cooling)</h2>
+                        <p class="text-stone-500 text-sm">Soup or sauce looked fine warm but separated or split when cooled</p>
                     </div>
                 </div>
             </button>
