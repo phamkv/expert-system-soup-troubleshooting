@@ -69,6 +69,9 @@ load_tests :-
     use_module('test/test_derivation'),
     use_module('test/test_question_select'),
     use_module('test/test_api'),
-    use_module('test/test_emulsions').
+    use_module('test/test_emulsions'),
+    use_module('test/test_consultation_paths'),
+    use_module('test/test_edge_cases'),
+    use_module('test/test_http_api').
 
 :- initialization(run, main).
