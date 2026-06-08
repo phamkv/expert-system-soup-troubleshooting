@@ -82,6 +82,26 @@ test(dry_starch_diagnosis) :-
     memberchk(question_id=Q1, Fields1),
     drive_to_target(starch, dry_starch_in_hot_liquid, Q1).
 
+test(undercooked_starch_diagnosis) :-
+    session:reset_consultation,
+    consult:start_consultation(starch, json(Fields1)),
+    memberchk(question_id=Q1, Fields1),
+    drive_to_target(starch, undercooked_starch, Q1).
+
+test(starch_overcooked_diagnosis) :-
+    session:reset_consultation,
+    consult:start_consultation(starch, json(Fields1)),
+    memberchk(question_id=Q1, Fields1),
+    drive_to_target(starch, starch_overcooked, Q1).
+
+test(wrong_starch_type_diagnosis) :-
+    session:reset_consultation,
+    consult:start_consultation(starch, json(Fields1)),
+    memberchk(question_id=Q1, Fields1),
+    drive_to_target(starch, wrong_starch_type, Q1).
+
+
+
 test(over_reduction_diagnosis) :-
     session:reset_consultation,
     consult:start_consultation(reduction, json(Fields1)),

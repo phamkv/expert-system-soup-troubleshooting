@@ -56,7 +56,7 @@ question_implication(q_thin_sauce, yes, [undercooked_starch, starch_overcooked])
 question_implication(q_thin_sauce, no, [dry_starch_in_hot_liquid, insufficient_stirring, wrong_starch_type]).
 
 question_implication(q_cooked_very_long, yes, [starch_overcooked]).
-question_implication(q_cooked_very_long, no, [undercooked_starch]).
+question_implication(q_cooked_very_long, no, [undercooked_starch, wrong_starch_type]).
 
 question_implication(q_sauce_is_dull, yes, [wrong_starch_type]).
 question_implication(q_sauce_is_dull, no, [dry_starch_in_hot_liquid, insufficient_stirring, undercooked_starch, starch_overcooked]).

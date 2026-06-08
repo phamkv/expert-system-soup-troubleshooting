@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Entropy-based question selection
-The question selector SHALL compute the information gain of each unasked question against the current set of live hypotheses and select the question that maximizes entropy (i.e., produces the most even split of hypotheses across yes/no branches).
+The question selector SHALL compute the information gain of each unasked question against the current set of live hypotheses and select the question that maximizes entropy (i.e., produces the most even split of hypotheses across yes/no branches). **Amended:** A question is only eligible for selection if the union of its yes and no branches covers every live hypothesis (`subset(LiveHypotheses, YesHyps ∪ NoHyps)`). Questions with incomplete coverage SHALL be rejected before entropy scoring.
 
 #### Scenario: Best question with four live hypotheses
 - **WHEN** there are four live emulsion hypotheses and no questions have been asked yet
@@ -14,6 +14,10 @@ The question selector SHALL compute the information gain of each unasked questio
 #### Scenario: No questions remain
 - **WHEN** all questions have been asked or only one hypothesis remains
 - **THEN** `best_question/1` fails (no question needed)
+
+#### Scenario: Incomplete-coverage question rejected
+- **WHEN** a live hypothesis exists that is neither in `question_implication(Q, yes, _)` nor `question_implication(Q, no, _)` for any unasked question Q
+- **THEN** `best_question(Q)` never selects such a Q, and the system either finds a valid question or returns an error if no question fully covers the remaining hypotheses
 
 ### Requirement: Hypothesis ruling
 The diagnosis engine SHALL maintain a set of live hypotheses and rule out any hypothesis that is inconsistent with the accumulated observations. P2 extends `possible_hypothesis/1` to support category-scoped hypothesis filtering. When `current_category/1` is set to a specific domain, `possible_hypothesis/1` SHALL only return hypotheses from that domain's `<domain>_hypothesis/1` predicate. When `current_category(unsure)` is set, it SHALL return hypotheses from all domains.

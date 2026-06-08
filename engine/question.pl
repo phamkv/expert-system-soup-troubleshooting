@@ -27,6 +27,14 @@ worse_question(Question, LiveHypotheses, Total, Score) :-
     OtherScore > Score.
 
 candidate_question(Q, LiveHypotheses) :-
+    diagnose:question_implication(Q, yes, YesHyps),
+    diagnose:question_implication(Q, no, NoHyps),
+    \+ already_asked(Q),
+    union(YesHyps, NoHyps, Covered),
+    subset(LiveHypotheses, Covered).
+
+candidate_question(Q, LiveHypotheses) :-
+    session:current_category(unsure),
     diagnose:question_implication(Q, _, ImpliedHypotheses),
     \+ already_asked(Q),
     intersection(LiveHypotheses, ImpliedHypotheses, SurvivorSet),
