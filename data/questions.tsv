@@ -8,6 +8,7 @@ dairy	q_added_acid	Did you add any acidic ingredient (lemon juice, vinegar, wine
 dairy	q_heated_above_simmer	Did the soup or sauce get hotter than a gentle simmer?	Heating dairy above ~80C causes casein proteins to unfold and clump together, creating a grainy texture.
 dairy	q_sauce_is_greasy	Does the soup or sauce look greasy or have a separated fat layer (but not grainy)?	A greasy fat layer without graininess means too much fat was added, causing separation rather than curdling.
 dairy	q_used_high_fat_dairy	Did you use high-fat dairy like heavy cream or a lot of butter?	If you used low-fat dairy (skim milk, light cream), the soup or sauce may lack the fat needed for a stable emulsion and stay thin.
+dairy	q_simmered_long_enough	Did you simmer the soup or sauce long enough for it to reduce and thicken?	If you simmered long enough but the soup or sauce is still thin, the issue is likely low fat content rather than insufficient reduction.
 starch	q_sauce_is_lumpy	Is the soup or sauce lumpy?	Lumps form when starch granules clump together, either from insufficient stirring or from raw starch hitting hot liquid.
 starch	q_made_roux_first	Did you make a roux (cook flour in butter) before adding liquid?	Making a roux coats starch granules with fat, preventing them from clumping when liquid is added.
 starch	q_thin_sauce	Is the soup or sauce too thin or watery?	A thin soup or sauce that is not lumpy may indicate that the starch has not been cooked long enough or has broken down from overcooking.

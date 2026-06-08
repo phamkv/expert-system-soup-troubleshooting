@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Entropy-based question selection
-The question selector SHALL compute the information gain of each unasked question against the current set of live hypotheses and select the question that maximizes entropy (i.e., produces the most even split of hypotheses across yes/no branches). **Amended:** A question is only eligible for selection if the union of its yes and no branches covers every live hypothesis (`subset(LiveHypotheses, YesHyps ∪ NoHyps)`). Questions with incomplete coverage SHALL be rejected before entropy scoring.
+The question selector SHALL compute the information gain of each unasked question against the current set of live hypotheses and select the question that maximizes entropy (i.e., produces the most even split of hypotheses across yes/no branches). A question is only eligible for selection if the union of its yes and no branches covers every live hypothesis (`subset(LiveHypotheses, YesHyps ∪ NoHyps)`). A question SHALL additionally be rejected if any branch (yes or no) yields zero survivors when intersected with the current live hypothesis set, except when the implication list is empty (gating question pattern). Questions with incomplete coverage or zero-survivor branches SHALL be rejected before entropy scoring.
 
 #### Scenario: Best question with four live hypotheses
 - **WHEN** there are four live emulsion hypotheses and no questions have been asked yet
@@ -19,6 +19,10 @@ The question selector SHALL compute the information gain of each unasked questio
 - **WHEN** a live hypothesis exists that is neither in `question_implication(Q, yes, _)` nor `question_implication(Q, no, _)` for any unasked question Q
 - **THEN** `best_question(Q)` never selects such a Q, and the system either finds a valid question or returns an error if no question fully covers the remaining hypotheses
 
+#### Scenario: Zero-survivor-branch question rejected
+- **WHEN** every remaining unasked question has at least one branch that would leave zero hypotheses alive
+- **THEN** `best_question(Q)` fails, and `process_answer/3` returns an `unsure` response instead of an unbound variable
+
 ### Requirement: Hypothesis ruling
 The diagnosis engine SHALL maintain a set of live hypotheses and rule out any hypothesis that is inconsistent with the accumulated observations. P2 extends `possible_hypothesis/1` to support category-scoped hypothesis filtering. When `current_category/1` is set to a specific domain, `possible_hypothesis/1` SHALL only return hypotheses from that domain's `<domain>_hypothesis/1` predicate. When `current_category(unsure)` is set, it SHALL return hypotheses from all domains.
 
@@ -32,14 +36,14 @@ The diagnosis engine SHALL maintain a set of live hypotheses and rule out any hy
 
 #### Scenario: Dairy category scopes hypotheses
 - **WHEN** `current_category(dairy)` is asserted and Prolog queries `possible_hypothesis(H)`
-- **THEN** only dairy hypotheses (`casein_coagulation_heat`, `casein_coagulation_acid`, `inadequate_reduction`) are returned
+- **THEN** only dairy hypotheses (`casein_coagulation_heat`, `casein_coagulation_acid`, `inadequate_reduction`, `excess_fat_content`, `low_fat_content`) are returned
 
 #### Scenario: Unsure category includes all hypotheses
 - **WHEN** `current_category(unsure)` is asserted and Prolog queries `possible_hypothesis(H)`
 - **THEN** hypotheses from all domains are returned
 
 ### Requirement: Diagnosis completion detection
-The consultation flow SHALL detect when exactly one hypothesis remains and return a completed diagnosis with explanation and fix suggestions.
+The consultation flow SHALL detect when exactly one hypothesis remains and return a completed diagnosis with explanation and fix suggestions. When zero hypotheses remain or no safe next question exists, the flow SHALL return an `unsure` response with `complete: false` and a diagnostic status of `unsure`, rather than leaving the response unbound or silently failing.
 
 #### Scenario: Single remaining hypothesis triggers completion
 - **WHEN** all but one hypothesis has been ruled out by observations
@@ -48,6 +52,10 @@ The consultation flow SHALL detect when exactly one hypothesis remains and retur
 #### Scenario: Multiple hypotheses require more questions
 - **WHEN** two or more hypotheses remain live
 - **THEN** the system returns the best next question instead of a diagnosis
+
+#### Scenario: Empty live set returns unsure
+- **WHEN** observations eliminate every remaining hypothesis
+- **THEN** the system returns `complete: false` with `status: unsure` and no further questions
 
 ### Requirement: Explanation chain assembly
 The explain module SHALL walk the diagnosis chain from symptom to root cause using `build_explanation/3` with transitive closure over `step/4`, looking up only the steps on the diagnosed path. It SHALL NOT collect all `step/4` facts from all domains via unconstrained `findall`. The symptom SHALL be derived from `symptom(Symptom, Diagnosis)` dispatched across domain modules.

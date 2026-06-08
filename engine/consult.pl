@@ -27,8 +27,11 @@ process_answer(QuestionID, Answer, Response) :-
     mark_asked(QuestionID),
     (   diagnosis_reached(Diagnosis)
     ->  format_diagnosis(Diagnosis, Response)
+    ;   live_hypotheses_empty
+    ->  Response = json([complete=false, status=unsure, message='No hypothesis matches the observations provided'])
     ;   best_question(NextQuestion)
     ->  format_question(NextQuestion, Response)
+    ;   Response = json([complete=false, status=unsure, message='Cannot determine a diagnosis with the available information'])
     ).
 
 get_explanation(Diagnosis, json([chains=Chains, fixes=Fixes])) :-
@@ -76,6 +79,9 @@ question_to_observation(q_sauce_is_greasy, yes, texture, greasy).
 question_to_observation(q_sauce_is_greasy, no, texture, not_greasy).
 question_to_observation(q_used_high_fat_dairy, yes, fat_level, high).
 question_to_observation(q_used_high_fat_dairy, no, fat_level, low).
+
+question_to_observation(q_simmered_long_enough, yes, simmered_enough, yes).
+question_to_observation(q_simmered_long_enough, no, simmered_enough, no).
 
 % Starch observations
 question_to_observation(q_sauce_is_lumpy, yes, texture, lumpy).

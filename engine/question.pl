@@ -31,14 +31,33 @@ candidate_question(Q, LiveHypotheses) :-
     diagnose:question_implication(Q, no, NoHyps),
     \+ already_asked(Q),
     union(YesHyps, NoHyps, Covered),
-    subset(LiveHypotheses, Covered).
+    subset(LiveHypotheses, Covered),
+    (   YesHyps = []
+    ->  true
+    ;   intersection(LiveHypotheses, YesHyps, YesSurvivors),
+        YesSurvivors \= []
+    ),
+    (   NoHyps = []
+    ->  true
+    ;   intersection(LiveHypotheses, NoHyps, NoSurvivors),
+        NoSurvivors \= []
+    ).
 
 candidate_question(Q, LiveHypotheses) :-
     session:current_category(unsure),
-    diagnose:question_implication(Q, _, ImpliedHypotheses),
+    diagnose:question_implication(Q, yes, YesHyps),
+    diagnose:question_implication(Q, no, NoHyps),
     \+ already_asked(Q),
-    intersection(LiveHypotheses, ImpliedHypotheses, SurvivorSet),
-    SurvivorSet \= [].
+    (   YesHyps = []
+    ->  true
+    ;   intersection(LiveHypotheses, YesHyps, YesSurvivors),
+        YesSurvivors \= []
+    ),
+    (   NoHyps = []
+    ->  true
+    ;   intersection(LiveHypotheses, NoHyps, NoSurvivors),
+        NoSurvivors \= []
+    ).
 
 question_score(Q, LiveHypotheses, Total, Score) :-
     findall(Count,

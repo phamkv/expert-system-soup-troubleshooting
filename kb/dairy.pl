@@ -61,6 +61,9 @@ question_implication(q_sauce_is_greasy, no, [casein_coagulation_heat, casein_coa
 question_implication(q_used_high_fat_dairy, yes, [excess_fat_content]).
 question_implication(q_used_high_fat_dairy, no, [low_fat_content]).
 
+question_implication(q_simmered_long_enough, yes, [low_fat_content]).
+question_implication(q_simmered_long_enough, no, [inadequate_reduction]).
+
 % ===== Observation Mapping =====
 
 observed_answer(q_tastes_grainy, yes) :- observed(texture, grainy).
@@ -73,3 +76,6 @@ observed_answer(q_sauce_is_greasy, yes) :- observed(texture, greasy).
 observed_answer(q_sauce_is_greasy, no) :- observed(texture, not_greasy).
 observed_answer(q_used_high_fat_dairy, yes) :- observed(fat_level, high).
 observed_answer(q_used_high_fat_dairy, no) :- observed(fat_level, low).
+
+observed_answer(q_simmered_long_enough, yes) :- observed(simmered_enough, yes).
+observed_answer(q_simmered_long_enough, no) :- observed(simmered_enough, no).

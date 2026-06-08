@@ -1,5 +1,6 @@
 :- module(diagnose, [
     live_hypothesis/1,
+    live_hypotheses_empty/0,
     ruled_out/1,
     diagnosis_reached/1,
     current_diagnosis/1,
@@ -74,6 +75,10 @@ ruled_out(Hypothesis) :-
 live_hypothesis(H) :-
     possible_hypothesis(H),
     \+ ruled_out(H).
+
+live_hypotheses_empty :-
+    findall(H, live_hypothesis(H), Live),
+    Live = [].
 
 diagnosis_reached(Diagnosis) :-
     findall(H, live_hypothesis(H), Live),

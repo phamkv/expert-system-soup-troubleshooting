@@ -128,6 +128,19 @@ test(emulsifier_deactivated_cooling_diagnosis) :-
     memberchk(question_id=Q1, Fields1),
     drive_to_target(cooling, emulsifier_deactivated, Q1).
 
+test(empty_live_unsure_response) :-
+    session:reset_consultation,
+    session:set_category(dairy),
+    session:record_observation(texture, not_grainy),
+    session:record_observation(texture, not_greasy),
+    session:record_observation(acid_ingredient, yes),
+    session:mark_asked(q_tastes_grainy),
+    session:mark_asked(q_sauce_is_greasy),
+    session:mark_asked(q_added_acid),
+    consult:process_answer(q_added_acid, yes, json(Fields)),
+    memberchk(complete=false, Fields),
+    memberchk(status=unsure, Fields).
+
 drive_to_emulsion_diagnosis(Diagnosis) :-
     session:reset_consultation,
     consult:start_consultation(emulsion, json(Fields1)),

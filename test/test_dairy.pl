@@ -47,14 +47,54 @@ test(casein_coagulation_acid_diagnosis) :-
     session:reset_consultation,
     consult:start_consultation(dairy, json(Fields1)),
     memberchk(question_id=Q1, Fields1),
-    consult:process_answer(Q1, _, json(Fields2)),
+    consult:process_answer(Q1, yes, json(Fields2)),
     memberchk(question_id=Q2, Fields2),
-    consult:process_answer(Q2, _, json(Fields3)),
-    (   memberchk(complete=true, Fields3)
-    ->  true
-    ;   memberchk(question_id=Q3, Fields3),
-        consult:process_answer(Q3, _, json(Fields4)),
-        memberchk(complete=true, Fields4)
-    ).
+    consult:process_answer(Q2, yes, json(Fields3)),
+    memberchk(complete=true, Fields3),
+    memberchk(diagnosis=casein_coagulation_acid, Fields3).
+
+test(reach_casein_coagulation_heat) :-
+    session:reset_consultation,
+    consult:start_consultation(dairy, json(Fields1)),
+    memberchk(question_id=q_tastes_grainy, Fields1),
+    consult:process_answer(q_tastes_grainy, yes, json(Fields2)),
+    memberchk(question_id=q_added_acid, Fields2),
+    consult:process_answer(q_added_acid, no, json(Fields3)),
+    memberchk(complete=true, Fields3),
+    memberchk(diagnosis=casein_coagulation_heat, Fields3).
+
+test(reach_excess_fat_content) :-
+    session:reset_consultation,
+    consult:start_consultation(dairy, json(Fields1)),
+    memberchk(question_id=q_tastes_grainy, Fields1),
+    consult:process_answer(q_tastes_grainy, no, json(Fields2)),
+    memberchk(question_id=q_sauce_is_greasy, Fields2),
+    consult:process_answer(q_sauce_is_greasy, yes, json(Fields3)),
+    memberchk(complete=true, Fields3),
+    memberchk(diagnosis=excess_fat_content, Fields3).
+
+test(reach_low_fat_content) :-
+    session:reset_consultation,
+    consult:start_consultation(dairy, json(Fields1)),
+    memberchk(question_id=q_tastes_grainy, Fields1),
+    consult:process_answer(q_tastes_grainy, no, json(Fields2)),
+    memberchk(question_id=q_sauce_is_greasy, Fields2),
+    consult:process_answer(q_sauce_is_greasy, no, json(Fields3)),
+    memberchk(question_id=q_simmered_long_enough, Fields3),
+    consult:process_answer(q_simmered_long_enough, yes, json(Fields4)),
+    memberchk(complete=true, Fields4),
+    memberchk(diagnosis=low_fat_content, Fields4).
+
+test(reach_inadequate_reduction) :-
+    session:reset_consultation,
+    consult:start_consultation(dairy, json(Fields1)),
+    memberchk(question_id=q_tastes_grainy, Fields1),
+    consult:process_answer(q_tastes_grainy, no, json(Fields2)),
+    memberchk(question_id=q_sauce_is_greasy, Fields2),
+    consult:process_answer(q_sauce_is_greasy, no, json(Fields3)),
+    memberchk(question_id=q_simmered_long_enough, Fields3),
+    consult:process_answer(q_simmered_long_enough, no, json(Fields4)),
+    memberchk(complete=true, Fields4),
+    memberchk(diagnosis=inadequate_reduction, Fields4).
 
 :- end_tests(dairy).
