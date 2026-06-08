@@ -80,55 +80,81 @@ The knowledge base SHALL define causal rules (`causes/2`, `denatures/2`, `loses_
 - **THEN** it succeeds because egg_yolk is an emulsifier and albumin denatures above 65°C
 
 ### Requirement: Fix derivation rules
-The knowledge base SHALL define `can_fix/2` rules that derive which ingredients can fix a problem from property requirements, not from lookup tables.
+The knowledge base SHALL define `can_fix/2` rules that derive which ingredients can fix a **diagnosis** from property requirements and contraindication rules, not from lookup tables. The `can_fix/2` predicate SHALL accept a **diagnosis atom** (e.g., `protein_denaturation`) as its first argument instead of a problem type.
 
-#### Scenario: Mustard can fix broken emulsion
-- **WHEN** Prolog queries `can_fix(broken_emulsion, mustard)`
-- **THEN** it succeeds because `needs_property(broken_emulsion, emulsifier)` and `emulsifier(mustard)` is derived
+#### Scenario: Mustard can fix wrong addition order
+- **WHEN** Prolog queries `can_fix(wrong_addition_order, mustard)`
+- **THEN** it succeeds because `needs_property(wrong_addition_order, emulsifier)` and `emulsifier(mustard)` is derived and mustard is not contraindicated
 
-### Requirement: Property-based fix derivation extended for new problem types
-The `fixes.pl` module SHALL define `needs_property/2` entries for curdled dairy, lumpy sauce, and separation after cooling problems, enabling `can_fix/2` to derive ingredient suggestions for these problem types via property reasoning.
+#### Scenario: Mustard can fix insufficient emulsifier
+- **WHEN** Prolog queries `can_fix(insufficient_emulsifier, mustard)`
+- **THEN** it succeeds because `needs_property(insufficient_emulsifier, emulsifier)` and `emulsifier(mustard)` is derived and mustard is not contraindicated
 
-#### Scenario: Starch can fix lumpy sauce
-- **WHEN** Prolog queries `can_fix(lumpy_sauce, cornstarch)`
-- **THEN** it succeeds if `needs_property(lumpy_sauce, starch)` and `starch(cornstarch)` are both true
-
-#### Scenario: Emulsifier can fix separation after cooling
-- **WHEN** Prolog queries `can_fix(separation_after_cooling, mustard)`
-- **THEN** it succeeds if `needs_property(separation_after_cooling, emulsifier)` and `emulsifier(mustard)` are both true
+#### Scenario: Egg yolk cannot fix protein denaturation
+- **WHEN** Prolog queries `can_fix(protein_denaturation, egg_yolk)`
+- **THEN** it fails because `contraindicated(egg_yolk, protein_denaturation)` (same emulsifier will denature again under same heat)
 
 ### Requirement: Procedural fix support
 The `fixes.pl` module SHALL define `procedural_fix/3` facts for problems that cannot be fixed by adding ingredients. These provide actionable advice rather than ingredient suggestions.
 
 #### Scenario: Over-reduction has procedural fix
-- **WHEN** Prolog queries `procedural_fix(over_reduction, Action, Detail)`
-- **THEN** it returns an actionable recommendation like "Start over with fresh ingredients"
+- **WHEN** Prolog queries `procedural_fix(over_reduction_scorching, Action, Detail)`
+- **THEN** it returns an actionable recommendation about the irreparable burned residue
 
 #### Scenario: Under-reduction has procedural fix
-- **WHEN** Prolog queries `procedural_fix(under_reduction, Action, Detail)`
-- **THEN** it returns an actionable recommendation like "Continue simmering to reduce further"
+- **WHEN** Prolog queries `procedural_fix(under_reduction_insufficient_time, Action, Detail)`
+- **THEN** it returns a recommendation to continue simmering
 
-### Requirement: Compatible ingredients for new problem types
-The `fixes.pl` module SHALL define `compatible_with/2` facts for ingredient-problem compatibility for curdled dairy, lumpy sauce, and separation after cooling.
+### Requirement: Contraindication rules for fix filtering
+The `fixes.pl` module SHALL define `contraindicated/2` rules that block ingredient suggestions that would worsen a specific diagnosis. Contraindications SHALL be defined as Prolog rules, not lookup tables, so new ingredients are automatically checked against contraindication logic.
 
-#### Scenario: Cream is compatible with lumpy sauce
-- **WHEN** Prolog queries `compatible_with(cream, lumpy_sauce)`
-- **THEN** it succeeds
+#### Scenario: Acidic ingredient contraindicated for acid-caused curdling
+- **WHEN** Prolog queries `contraindicated(lemon_juice, casein_coagulation_acid)`
+- **THEN** it succeeds because lemon_juice is acidic and the diagnosis was acid-induced curdling
 
-#### Scenario: Mustard is compatible with separation after cooling
-- **WHEN** Prolog queries `compatible_with(mustard, separation_after_cooling)`
-- **THEN** it succeeds
+#### Scenario: High-fat ingredient contraindicated for fat ratio imbalance
+- **WHEN** Prolog queries `contraindicated(butter, fat_ratio_imbalance)`
+- **THEN** it succeeds because butter has high fat content and the diagnosis was excess fat
 
-### Requirement: Fix details for new problem types
-The `fixes.pl` module SHALL define `fix_detail/3` facts providing human-readable descriptions of why each suggested fix works and how to apply it for curdled dairy, lumpy sauce, and separation after cooling.
+### Requirement: Diagnosis-keyed needs_property
+The `fixes.pl` module SHALL define `needs_property/2` keyed to specific diagnosis atoms instead of coarse problem types, enabling different root causes to require different ingredient properties.
 
-#### Scenario: Fix detail for cream fixing lumpy sauce
-- **WHEN** Prolog queries `fix_detail(cream, lumpy_sauce, Detail)`
-- **THEN** `Detail` is a non-empty string explaining how cream helps fix lumpy sauce
+#### Scenario: Different emulsion diagnoses need different properties
+- **WHEN** Prolog queries `needs_property(protein_denaturation, P1)` and `needs_property(wrong_addition_order, P2)`
+- **THEN** `P1` may be `heat_stable_emulsifier` while `P2` is `emulsifier` — protein denaturation specifically needs a heat-stable emulsifier
 
-#### Scenario: Fix detail for mustard fixing separation after cooling
-- **WHEN** Prolog queries `fix_detail(mustard, separation_after_cooling, Detail)`
-- **THEN** `Detail` is a non-empty string explaining how mustard's emulsifying properties help
+#### Scenario: Starch overcooked needs fresh starch
+- **WHEN** Prolog queries `needs_property(starch_overcooked, Property)`
+- **THEN** it returns `starch` (fresh starch to replace what broke down)
+
+### Requirement: Diagnosis-keyed fix_detail
+The `fixes.pl` module SHALL define `fix_detail/3` keyed to `(Ingredient, Diagnosis)` pairs, providing diagnosis-specific explanations of why each fix works.
+
+#### Scenario: Different explanation for same ingredient, different diagnosis
+- **WHEN** Prolog queries `fix_detail(mustard, wrong_addition_order, D1)` and `fix_detail(mustard, insufficient_emulsifier, D2)`
+- **THEN** `D1` mentions re-emulsification technique while `D2` mentions adding the missing emulsifier
+
+### Requirement: Diagnoses with no ingredient fixes use procedural_fix
+The `fixes.pl` module SHALL define `procedural_fix/3` facts for diagnoses that cannot be fixed by adding ingredients. These SHALL be keyed to specific diagnosis atoms.
+
+#### Scenario: Over-reduction scorching has procedural fix
+- **WHEN** Prolog queries `procedural_fix(over_reduction_scorching, Action, Detail)`
+- **THEN** it returns an actionable recommendation about the irreparable burned residue
+
+#### Scenario: Under-reduction insufficient time has procedural fix
+- **WHEN** Prolog queries `procedural_fix(under_reduction_insufficient_time, Action, Detail)`
+- **THEN** it returns a recommendation to continue simmering
+
+### Requirement: Heat-stable emulsifier derived property
+The knowledge base SHALL derive `heat_stable_emulsifier/1` from composition: an ingredient is a heat-stable emulsifier if it contains an emulsifying agent (lecithin, mucilage) AND does NOT contain a protein that denatures at cooking temperatures. This Enables `can_fix/2` to distinguish between emulsifiers that survive heat and those that don't.
+
+#### Scenario: Mustard is derived as heat-stable emulsifier
+- **WHEN** Prolog queries `heat_stable_emulsifier(mustard)`
+- **THEN** it succeeds because `contains(mustard, mucilage)` and mustard has no albumin/casein that denatures
+
+#### Scenario: Egg yolk is NOT a heat-stable emulsifier
+- **WHEN** Prolog queries `heat_stable_emulsifier(egg_yolk)`
+- **THEN** it fails because `contains(egg_yolk, albumin)` and `denatures_at(albumin, 65)`
 
 ### Requirement: Property-based substitution rules
 The knowledge base SHALL define `can_substitute/2` rules that derive ingredient substitutions transitively from shared key properties.
