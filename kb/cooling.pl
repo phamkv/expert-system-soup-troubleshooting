@@ -9,6 +9,14 @@
     cooling_hypothesis/1
 ]).
 
+:- multifile question_text/2.
+:- multifile question_hint/2.
+:- multifile step/4.
+
+:- dynamic question_text/2.
+:- dynamic question_hint/2.
+:- dynamic step/4.
+
 :- use_module(library(lists)).
 :- use_module(kb(core)).
 :- use_module(server(session)).
@@ -45,40 +53,6 @@ question_implication(q_used_emulsifier, no, [insufficient_emulsifier_cold]).
 
 question_implication(q_cooled_quickly, yes, [improper_cooling_rate]).
 question_implication(q_cooled_quickly, no, [fat_solidification, emulsifier_deactivated, insufficient_emulsifier_cold]).
-
-% Question text mapping
-question_text(q_oil_layer_when_cold, 'Is there an oil or fat layer on the sauce now that it has cooled?').
-question_text(q_was_stable_when_warm, 'Was the sauce smooth and stable when it was warm?').
-question_text(q_used_emulsifier, 'Did you include an emulsifier (mustard, egg yolk) in the sauce?').
-question_text(q_cooled_quickly, 'Was the sauce cooled rapidly (e.g., placed in the fridge or freezer while still warm)?').
-
-% Question hints
-question_hint(q_oil_layer_when_cold, 'Asking because: an oil layer after cooling means fat and water have separated -- either fat solidified, the emulsifier became inactive, there was not enough emulsifier, or cooling was too fast.').
-question_hint(q_was_stable_when_warm, 'Asking because: if the sauce was fine when warm, the emulsifier likely became less effective at cold temperatures rather than fat solidifying independently.').
-question_hint(q_used_emulsifier, 'Asking because: if no emulsifier was used, the sauce was relying on natural stabilizers that may not be enough at cold temperatures.').
-question_hint(q_cooled_quickly, 'Asking because: rapid cooling (thermal shock) can cause fat to solidify before the emulsifier can maintain the structure, leading to separation.').
-
-% ===== Layer 4d: Explanation Steps =====
-
-step(oil_layer_cold, separation_after_cooling,
-    'The sauce has separated after cooling',
-    'Fat and water phases have come apart now that the sauce is cold.').
-
-step(separation_after_cooling, fat_solidification,
-    'Fat solidified when cooled',
-    'When temperature drops, liquid fat can solidify and separate from the water phase, forming a visible layer on top.').
-
-step(separation_after_cooling, emulsifier_deactivated,
-    'Emulsifier became less effective at cold temperature',
-    'Some emulsifiers work less effectively at low temperatures, losing their ability to keep oil and water mixed.').
-
-step(separation_after_cooling, insufficient_emulsifier_cold,
-    'Not enough emulsifier was used',
-    'Without sufficient emulsifier, the sauce has nothing keeping fat and water mixed once temperature drops and natural stability decreases.').
-
-step(separation_after_cooling, improper_cooling_rate,
-    'The sauce was cooled too quickly',
-    'Rapid cooling causes thermal shock -- fat solidifies before the emulsifier can reorganize around the droplets, breaking the emulsion structure.').
 
 % ===== Observation Mapping =====
 

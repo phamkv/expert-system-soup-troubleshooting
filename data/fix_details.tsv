@@ -1,0 +1,47 @@
+ingredient	diagnosis	detail
+mustard	protein_denaturation	Contains mucilage, a heat-stable emulsifier that will not denature at cooking temperatures. Whisk 1 tsp Dijon mustard into the broken sauce over low heat to re-establish the emulsion.
+mustard	wrong_addition_order	Contains mucilage, a natural emulsifier that can re-emulsify the sauce. Whisk 1 tsp Dijon mustard into the sauce while whisking vigorously.
+mustard	insufficient_emulsifier	Contains mucilage, a natural emulsifier. Whisk 1 tsp Dijon mustard into the sauce over low heat to add the missing emulsifying power.
+mustard	fat_ratio_imbalance	Contains mucilage that can help re-emulsify excess fat. Whisk 1 tsp into the sauce over gentle heat.
+mustard	casein_coagulation_heat	Mustard contains mucilage that can help stabilize the emulsion. Whisk in small amounts over low heat.
+mustard	casein_coagulation_acid	Mustard contains mucilage that can help stabilize the emulsion. Whisk in small amounts over low heat.
+mustard	excess_fat_content	Mustard contains mucilage that can help re-emulsify excess fat. Whisk 1 tsp into the sauce over gentle heat to bind the separated fat back into the emulsion.
+mustard	low_fat_content	Mustard contains mucilage that can help stabilize a thin sauce. Whisk in small amounts over low heat.
+mustard	fat_solidification	Contains mucilage, an emulsifier that works well at lower temperatures. Whisk into the sauce while gently reheating.
+mustard	emulsifier_deactivated	Contains mucilage, an emulsifier that works well at lower temperatures. Whisk into the sauce while gently reheating.
+mustard	insufficient_emulsifier_cold	Contains mucilage, an emulsifier that works well at lower temperatures. Whisk into the sauce to supplement the missing emulsifier.
+mustard	improper_cooling_rate	Contains mucilage, an emulsifier that works well across temperatures. Whisk into the sauce while gently reheating.
+egg_yolk	wrong_addition_order	Contains lecithin, an emulsifier that can re-emulsify the sauce. Start with a fresh yolk and slowly whisk the broken sauce into it.
+egg_yolk	insufficient_emulsifier	Contains lecithin, the emulsifier the sauce was missing. Start with a fresh yolk and slowly whisk the sauce into it.
+egg_yolk	fat_ratio_imbalance	Contains lecithin to help bind excess oil. Start with a fresh yolk and slowly whisk the broken sauce into it.
+egg_yolk	casein_coagulation_heat	Egg yolk contains lecithin, an emulsifier that can help rebind the separated phases. Use a fresh yolk and whisk in slowly over low heat.
+egg_yolk	casein_coagulation_acid	Egg yolk contains lecithin, an emulsifier that can help rebind the separated phases. Use a fresh yolk and whisk in slowly over low heat.
+egg_yolk	excess_fat_content	Egg yolk provides lecithin to bind excess fat. Temper a fresh yolk with a ladleful of warm sauce, then whisk the mixture back in over low heat.
+egg_yolk	low_fat_content	Egg yolk adds fat and emulsifying power. Temper with warm sauce first, then whisk in gently over low heat to thicken.
+egg_yolk	fat_solidification	Contains lecithin which remains effective at lower temperatures. Gently reheat the sauce while whisking in egg yolk to re-establish the emulsion.
+egg_yolk	emulsifier_deactivated	Contains lecithin which remains effective at lower temperatures. Gently reheat the sauce while whisking in egg yolk to re-establish the emulsion.
+egg_yolk	insufficient_emulsifier_cold	Contains lecithin which can supplement the emulsifier. Gently reheat the sauce while whisking in egg yolk.
+egg_yolk	improper_cooling_rate	Contains lecithin which remains effective at lower temperatures. Gently reheat while whisking to re-establish the emulsion.
+cream	casein_coagulation_heat	Cream adds fat and casein proteins that can help smooth out curdled dairy. Temper the cream slowly into the sauce while whisking over low heat.
+cream	casein_coagulation_acid	Cream adds fat and casein proteins that can help smooth out curdled dairy. Temper the cream slowly into the sauce while whisking over low heat.
+cream	low_fat_content	Heavy cream adds fat and body. Whisk in a few tablespoons of warm cream to enrich and thicken a thin dairy sauce.
+flour	dry_starch_in_hot_liquid	Make a roux with flour and butter first, then whisk in your liquid gradually. This coats the starch granules with fat before they hit hot liquid.
+flour	insufficient_stirring	Make a roux with flour and butter first, then whisk in your liquid gradually. Proper roux method prevents starch from clumping.
+cornstarch	dry_starch_in_hot_liquid	Cornstarch disperses more easily than flour. Mix with cold water first to make a slurry, then whisk into the sauce and bring to a simmer.
+cornstarch	insufficient_stirring	Cornstarch disperses more easily than flour. Mix with cold water first to make a slurry, then whisk into the sauce and bring to a simmer.
+cornstarch	undercooked_starch	Make a cornstarch slurry (1 tbsp cornstarch in 2 tbsp cold water) and whisk into the sauce. Bring to a simmer to activate the starch.
+cornstarch	starch_overcooked	Make a cornstarch slurry and whisk into the sauce. The fresh starch replaces thickening power lost from overcooking.
+cornstarch	inadequate_reduction	Make a cornstarch slurry (1 tbsp cornstarch in 2 tbsp cold water) and whisk into the thin sauce over medium heat. Bring to a brief simmer to activate the starch. This thickens without needing more reduction time.
+cornstarch	under_reduction_insufficient_time	Make a cornstarch slurry and whisk into the sauce over medium heat. This thickens without needing more reduction time.
+cornstarch	under_reduction_wrong_liquid_ratio	Make a cornstarch slurry and whisk into the sauce. This compensates for too much liquid by adding thickening power.
+cornstarch	wrong_starch_type	Next time, use cornstarch instead of flour for a glossy, translucent sauce. Mix with cold water to make a slurry before adding.
+cornstarch	thin_sauce	Make a cornstarch slurry (1 tbsp cornstarch in 2 tbsp cold water) and whisk into the sauce. Bring to a simmer to activate. Works quickly for thin gravies and sauces.
+cornstarch	dull_sauce	Next time, use cornstarch instead of flour for a glossy, translucent sauce. Mix with cold water to make a slurry before adding.
+arrowroot	undercooked_starch	Mix 1 tsp arrowroot with cold water and stir into the sauce. Arrowroot thickens at lower temperatures than cornstarch.
+arrowroot	starch_overcooked	Mix arrowroot with cold water and stir in at the end of cooking. Replaces lost thickening power with fresh starch.
+arrowroot	inadequate_reduction	Mix 1 tsp arrowroot with cold water and stir into the sauce at the end of cooking. Arrowroot thickens at lower temperatures than cornstarch and gives a glossy finish. Do not boil arrowroot or it loses thickening power.
+arrowroot	under_reduction_insufficient_time	Mix arrowroot with cold water and stir into the sauce. Thickens without needing more reduction time.
+arrowroot	under_reduction_wrong_liquid_ratio	Mix arrowroot with cold water and stir into the sauce. Compensates for excess liquid with additional thickening power.
+arrowroot	wrong_starch_type	Arrowroot gives an even glossier finish than cornstarch. Mix with cold water, stir in at the very end of cooking, and do not boil.
+arrowroot	thin_sauce	Arrowroot powder mixed with cold water and stirred in at the end of cooking. Gives a glossy, clear finish. Do not boil or it breaks down.
+arrowroot	dull_sauce	Arrowroot gives an even glossier finish than cornstarch. Mix with cold water, stir in at the very end of cooking, and do not boil.

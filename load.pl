@@ -18,6 +18,10 @@
 :- assertz(user:file_search_path(kb, project(kb))).
 :- assertz(user:file_search_path(engine, project(engine))).
 :- assertz(user:file_search_path(server, project(server))).
+:- assertz(user:file_search_path(data, project(data))).
+
+% String loader (loads human-readable strings from TSV files)
+:- use_module(data(string_loader)).
 
 % Knowledge base modules
 :- use_module(kb(ingredients)).
@@ -26,6 +30,9 @@
 % Domain modules loaded without auto-import (predicates clash across modules)
 :- assertz(user:file_search_path(kb, project(kb))),
    load_files([kb(emulsions), kb(dairy), kb(starch), kb(reduction), kb(cooling)], [imports([])]).
+
+% Load strings from TSV into dynamic multifile predicates
+:- initialization(string_loader:load_all_strings).
 
 % Session state
 :- use_module(server(session)).
@@ -78,6 +85,9 @@ load_tests :-
     use_module('test/test_cooling'),
     use_module('test/test_consultation_paths'),
     use_module('test/test_edge_cases'),
-    use_module('test/test_http_api').
+    use_module('test/test_http_api'),
+    use_module('test/test_fix_inference'),
+    use_module('test/test_explanation'),
+    use_module('test/test_string_loader').
 
 :- initialization(run, main).

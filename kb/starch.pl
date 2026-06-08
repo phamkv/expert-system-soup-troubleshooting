@@ -9,6 +9,14 @@
     starch_hypothesis/1
 ]).
 
+:- multifile question_text/2.
+:- multifile question_hint/2.
+:- multifile step/4.
+
+:- dynamic question_text/2.
+:- dynamic question_hint/2.
+:- dynamic step/4.
+
 :- use_module(library(lists)).
 :- use_module(kb(ingredients)).
 :- use_module(kb(core)).
@@ -52,46 +60,6 @@ question_implication(q_cooked_very_long, no, [undercooked_starch]).
 
 question_implication(q_sauce_is_dull, yes, [wrong_starch_type]).
 question_implication(q_sauce_is_dull, no, [dry_starch_in_hot_liquid, insufficient_stirring, undercooked_starch, starch_overcooked]).
-
-% Question text mapping
-question_text(q_sauce_is_lumpy, 'Is the sauce lumpy?').
-question_text(q_made_roux_first, 'Did you make a roux (cook flour in butter) before adding liquid?').
-question_text(q_thin_sauce, 'Is the sauce too thin or watery?').
-question_text(q_cooked_very_long, 'Has the sauce been simmering for a very long time (over 30 minutes after thickening)?').
-question_text(q_sauce_is_dull, 'Does the sauce have a dull, floury appearance instead of a glossy sheen?').
-
-% Question hints
-question_hint(q_sauce_is_lumpy, 'Asking because: lumps form when starch granules clump together, either from insufficient stirring or from raw starch hitting hot liquid.').
-question_hint(q_made_roux_first, 'Asking because: making a roux coats starch granules with fat, preventing them from clumping when liquid is added.').
-question_hint(q_thin_sauce, 'Asking because: a thin sauce that is not lumpy may indicate that the starch has not been cooked long enough or has broken down from overcooking.').
-question_hint(q_cooked_very_long, 'Asking because: prolonged cooking breaks down starch granules, causing them to lose their thickening power and making the sauce thin again.').
-question_hint(q_sauce_is_dull, 'Asking because: flour-based sauces have a dull, matte appearance while cornstarch-based sauces are glossy and translucent. The wrong starch type for the desired finish can be the problem.').
-
-% ===== Layer 4d: Explanation Steps =====
-
-step(lumpy_sauce, lumps,
-    'Starch granules have clumped together',
-    'Lumps form when starch granules stick together instead of dispersing evenly in the liquid.').
-
-step(lumps, dry_starch_in_hot_liquid,
-    'Raw starch hit hot liquid without fat coating',
-    'When uncoated starch granules contact hot liquid, the outer layer gelatinizes instantly while the inside stays dry, creating a waterproof shell that prevents further dispersion.').
-
-step(lumps, insufficient_stirring,
-    'Not enough stirring during addition',
-    'Without vigorous stirring, starch granules settle and clump together before they can disperse evenly.').
-
-step(thin_sauce, undercooked_starch,
-    'Starch was not cooked long enough',
-    'Starch needs sustained heat to gelatinize fully and release its thickening power. Undercooked starch stays thin.').
-
-step(thin_sauce, starch_overcooked,
-    'Starch was cooked too long and broke down',
-    'Prolonged cooking causes starch granules to rupture and release their starch into the liquid, which then thins out as the starch polymers break apart.').
-
-step(dull_sauce, wrong_starch_type,
-    'The wrong type of starch was used',
-    'Flour produces a dull, opaque sauce while cornstarch or arrowroot produces a glossy, translucent one. Using flour when a glossy finish is needed gives a disappointing appearance.').
 
 % ===== Observation Mapping =====
 

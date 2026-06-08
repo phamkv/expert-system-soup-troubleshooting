@@ -66,11 +66,11 @@ The emulsions module SHALL define `question_implication/3` facts mapping each qu
 - **THEN** it returns `[insufficient_emulsifier, wrong_addition_order]`
 
 ### Requirement: Explanation step annotations
-The emulsions module SHALL define `step/4` facts providing human-readable summaries and details for each causal transition in the diagnosis chain.
+The knowledge base SHALL provide `step/4` facts providing human-readable summaries and details for each causal transition in the diagnosis chain. The human-readable text SHALL be loaded from `data/steps.tsv` via the string loader, not hardcoded in domain modules.
 
 #### Scenario: Step from oily surface to broken emulsion
 - **WHEN** Prolog queries `step(oily_surface, broken_emulsion, Summary, Detail)`
-- **THEN** it returns a non-empty summary and detail string suitable for display
+- **THEN** it returns a non-empty summary and detail string loaded from `data/steps.tsv`
 
 ### Requirement: Causal mechanism rules
 The knowledge base SHALL define causal rules (`causes/2`, `denatures/2`, `loses_emulsification/2`) that chain from root causes to symptoms via intermediate states.
@@ -95,15 +95,15 @@ The knowledge base SHALL define `can_fix/2` rules that derive which ingredients 
 - **THEN** it fails because `contraindicated(egg_yolk, protein_denaturation)` (same emulsifier will denature again under same heat)
 
 ### Requirement: Procedural fix support
-The `fixes.pl` module SHALL define `procedural_fix/3` facts for problems that cannot be fixed by adding ingredients. These provide actionable advice rather than ingredient suggestions.
+The `fixes.pl` module SHALL provide `procedural_fix/3` facts for problems that cannot be fixed by adding ingredients. These provide actionable advice rather than ingredient suggestions. The text SHALL be loaded from `data/procedural_fixes.tsv`, not hardcoded in `kb/fixes.pl`.
 
 #### Scenario: Over-reduction has procedural fix
 - **WHEN** Prolog queries `procedural_fix(over_reduction_scorching, Action, Detail)`
-- **THEN** it returns an actionable recommendation about the irreparable burned residue
+- **THEN** it returns an actionable recommendation loaded from `data/procedural_fixes.tsv`
 
 #### Scenario: Under-reduction has procedural fix
 - **WHEN** Prolog queries `procedural_fix(under_reduction_insufficient_time, Action, Detail)`
-- **THEN** it returns a recommendation to continue simmering
+- **THEN** it returns a recommendation to continue simmering loaded from `data/procedural_fixes.tsv`
 
 ### Requirement: Contraindication rules for fix filtering
 The `fixes.pl` module SHALL define `contraindicated/2` rules that block ingredient suggestions that would worsen a specific diagnosis. Contraindications SHALL be defined as Prolog rules, not lookup tables, so new ingredients are automatically checked against contraindication logic.
@@ -128,14 +128,14 @@ The `fixes.pl` module SHALL define `needs_property/2` keyed to specific diagnosi
 - **THEN** it returns `starch` (fresh starch to replace what broke down)
 
 ### Requirement: Diagnosis-keyed fix_detail
-The `fixes.pl` module SHALL define `fix_detail/3` keyed to `(Ingredient, Diagnosis)` pairs, providing diagnosis-specific explanations of why each fix works.
+The `fixes.pl` module SHALL provide `fix_detail/3` keyed to `(Ingredient, Diagnosis)` pairs, providing diagnosis-specific explanations of why each fix works. The text SHALL be loaded from `data/fix_details.tsv`, not hardcoded in `kb/fixes.pl`.
 
 #### Scenario: Different explanation for same ingredient, different diagnosis
 - **WHEN** Prolog queries `fix_detail(mustard, wrong_addition_order, D1)` and `fix_detail(mustard, insufficient_emulsifier, D2)`
-- **THEN** `D1` mentions re-emulsification technique while `D2` mentions adding the missing emulsifier
+- **THEN** `D1` and `D2` are loaded from `data/fix_details.tsv` and differ by diagnosis
 
 ### Requirement: Diagnoses with no ingredient fixes use procedural_fix
-The `fixes.pl` module SHALL define `procedural_fix/3` facts for diagnoses that cannot be fixed by adding ingredients. These SHALL be keyed to specific diagnosis atoms.
+The `fixes.pl` module SHALL provide `procedural_fix/3` facts for diagnoses that cannot be fixed by adding ingredients. These SHALL be keyed to specific diagnosis atoms. The text SHALL be loaded from `data/procedural_fixes.tsv`.
 
 #### Scenario: Over-reduction scorching has procedural fix
 - **WHEN** Prolog queries `procedural_fix(over_reduction_scorching, Action, Detail)`
@@ -169,3 +169,32 @@ The knowledge base SHALL define `sauce_type/2` facts mapping sauce names to thei
 #### Scenario: Cream sauce is categorized as dairy
 - **WHEN** Prolog queries `sauce_type(cream_sauce, dairy)`
 - **THEN** it succeeds (already exists from P1)
+
+### Requirement: Question text loaded from external TSV
+The knowledge base SHALL load `question_text/2` and `question_hint/2` from `data/questions.tsv` via the string loader. Domain modules SHALL NOT contain hardcoded question strings.
+
+#### Scenario: Emulsion question text from TSV
+- **WHEN** Prolog queries `question_text(q_surface_oily, Text)`
+- **THEN** it returns the text loaded from `data/questions.tsv`, not from `kb/emulsions.pl`
+
+#### Scenario: Dairy question hint from TSV
+- **WHEN** Prolog queries `question_hint(q_dairy_texture, Hint)`
+- **THEN** it returns the hint loaded from `data/questions.tsv`, not from `kb/dairy.pl`
+
+### Requirement: Referential integrity between logic and content
+The knowledge base SHALL validate that every `question_implication/3` fact references an existing `question_text/2` loaded from TSV. If a referenced question is missing, the system SHALL fail at startup.
+
+#### Scenario: Missing question reference blocks startup
+- **WHEN** a domain module defines `question_implication(q_missing, yes, [...])` but `data/questions.tsv` has no `q_missing`
+- **THEN** `load_all_strings/0` throws a validation error
+
+### Requirement: Domain modules contain only logic
+After migration, domain modules (`kb/emulsions.pl`, `kb/dairy.pl`, `kb/starch.pl`, `kb/reduction.pl`, `kb/cooling.pl`) SHALL contain only causal logic, hypothesis definitions, implication tables, and observation mappings. They SHALL NOT contain `question_text/2`, `question_hint/2`, or `step/4` facts with human-readable text.
+
+#### Scenario: Emulsions module has no hardcoded strings
+- **WHEN** `kb/emulsions.pl` is inspected after migration
+- **THEN** it contains no quoted string facts for questions, hints, or steps
+
+#### Scenario: Fixes module has no hardcoded strings
+- **WHEN** `kb/fixes.pl` is inspected after migration
+- **THEN** it contains no quoted string facts for `fix_detail/3` or `procedural_fix/3`

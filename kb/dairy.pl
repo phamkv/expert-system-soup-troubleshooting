@@ -9,6 +9,14 @@
     dairy_hypothesis/1
 ]).
 
+:- multifile question_text/2.
+:- multifile question_hint/2.
+:- multifile step/4.
+
+:- dynamic question_text/2.
+:- dynamic question_hint/2.
+:- dynamic step/4.
+
 :- use_module(library(lists)).
 :- use_module(kb(ingredients)).
 :- use_module(kb(core)).
@@ -52,50 +60,6 @@ question_implication(q_sauce_is_greasy, no, [casein_coagulation_heat, casein_coa
 
 question_implication(q_used_high_fat_dairy, yes, [excess_fat_content]).
 question_implication(q_used_high_fat_dairy, no, [low_fat_content]).
-
-% Question text mapping
-question_text(q_tastes_grainy, 'Does the sauce taste grainy or gritty?').
-question_text(q_added_acid, 'Did you add any acidic ingredient (lemon juice, vinegar, wine)?').
-question_text(q_heated_above_simmer, 'Did the sauce get hotter than a gentle simmer?').
-question_text(q_sauce_is_greasy, 'Does the sauce look greasy or have a separated fat layer (but not grainy)?').
-question_text(q_used_high_fat_dairy, 'Did you use high-fat dairy like heavy cream or a lot of butter?').
-
-% Question hints
-question_hint(q_tastes_grainy, 'Asking because: grainy texture suggests dairy proteins have curdled, or the sauce is too thin and watery.').
-question_hint(q_added_acid, 'Asking because: acid causes casein proteins to coagulate, creating a grainy texture even without high heat.').
-question_hint(q_heated_above_simmer, 'Asking because: heating dairy above ~80C causes casein proteins to unfold and clump together, creating a grainy texture.').
-question_hint(q_sauce_is_greasy, 'Asking because: a greasy fat layer without graininess means too much fat was added, causing separation rather than curdling.').
-question_hint(q_used_high_fat_dairy, 'Asking because: if you used low-fat dairy (skim milk, light cream), the sauce may lack the fat needed for a stable emulsion and stay thin.').
-
-% ===== Layer 4d: Explanation Steps =====
-
-step(grainy_texture, curdled_dairy,
-    'Dairy proteins have curdled',
-    'Casein proteins in dairy coagulate when exposed to acid or heat, forming grainy curds.').
-
-step(curdled_dairy, casein_coagulation,
-    'The dairy has coagulated',
-    'When casein proteins coagulate, they form solid curds that create a grainy mouthfeel.').
-
-step(casein_coagulation, casein_coagulation_heat,
-    'Heat caused the curdling',
-    'Heating dairy sauces above ~80 degrees C causes casein proteins to unfold and clump together.').
-
-step(casein_coagulation, casein_coagulation_acid,
-    'Acid caused the curdling',
-    'Adding acid (lemon juice, vinegar, wine) lowers the pH, causing casein to coagulate even without heat.').
-
-step(watery_separation, inadequate_reduction,
-    'The sauce was not reduced enough',
-    'Without sufficient simmering, excess water remains and the sauce stays thin and watery.').
-
-step(greasy_separation, excess_fat_content,
-    'Too much fat was added',
-    'Excess fat overwhelms the emulsifier and separates from the water phase, creating a greasy layer on top.').
-
-step(thin_watery, low_fat_content,
-    'Not enough fat in the dairy',
-    'Low-fat dairy does not provide enough fat to form a stable sauce. The result is thin and watery.').
 
 % ===== Observation Mapping =====
 

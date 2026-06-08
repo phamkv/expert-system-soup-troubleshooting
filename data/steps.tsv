@@ -1,0 +1,29 @@
+domain	from	to	summary	detail
+emulsions	oily_surface	broken_emulsion	The emulsion has separated	An oily layer on the surface means fat and water are no longer bound together by an emulsifier.
+emulsions	broken_emulsion	loses_emulsification	The emulsifier stopped working	Since this is an emulsion, something must have disabled the binding agent.
+emulsions	loses_emulsification	protein_denaturation	Proteins were damaged by heat	Egg yolk contains lecithin and albumin -- proteins that denature above their threshold temperature and can no longer stabilize the emulsion.
+emulsions	wrong_addition_order	broken_emulsion	Oil was added too quickly	When oil is poured in all at once, the emulsifier cannot coat the droplets fast enough, and the emulsion separates.
+emulsions	fat_ratio_imbalance	broken_emulsion	Too much oil for the amount of emulsifier	Each emulsifier molecule can only coat so much oil. Exceed the ratio and the emulsion breaks.
+emulsions	insufficient_emulsifier	broken_emulsion	Not enough emulsifier was present	Without sufficient emulsifying agent, the oil and water phases cannot stay bound together.
+dairy	grainy_texture	curdled_dairy	Dairy proteins have curdled	Casein proteins in dairy coagulate when exposed to acid or heat, forming grainy curds.
+dairy	curdled_dairy	casein_coagulation	The dairy has coagulated	When casein proteins coagulate, they form solid curds that create a grainy mouthfeel.
+dairy	casein_coagulation	casein_coagulation_heat	Heat caused the curdling	Heating dairy sauces above ~80 degrees C causes casein proteins to unfold and clump together.
+dairy	casein_coagulation	casein_coagulation_acid	Acid caused the curdling	Adding acid (lemon juice, vinegar, wine) lowers the pH, causing casein to coagulate even without heat.
+dairy	watery_separation	inadequate_reduction	The sauce was not reduced enough	Without sufficient simmering, excess water remains and the sauce stays thin and watery.
+dairy	greasy_separation	excess_fat_content	Too much fat was added	Excess fat overwhelms the emulsifier and separates from the water phase, creating a greasy layer on top.
+dairy	thin_watery	low_fat_content	Not enough fat in the dairy	Low-fat dairy does not provide enough fat to form a stable sauce. The result is thin and watery.
+starch	lumpy_sauce	lumps	Starch granules have clumped together	Lumps form when starch granules stick together instead of dispersing evenly in the liquid.
+starch	lumps	dry_starch_in_hot_liquid	Raw starch hit hot liquid without fat coating	When uncoated starch granules contact hot liquid, the outer layer gelatinizes instantly while the inside stays dry, creating a waterproof shell that prevents further dispersion.
+starch	lumps	insufficient_stirring	Not enough stirring during addition	Without vigorous stirring, starch granules settle and clump together before they can disperse evenly.
+starch	thin_sauce	undercooked_starch	Starch was not cooked long enough	Starch needs sustained heat to gelatinize fully and release its thickening power. Undercooked starch stays thin.
+starch	thin_sauce	starch_overcooked	Starch was cooked too long and broke down	Prolonged cooking causes starch granules to rupture and release their starch into the liquid, which then thins out as the starch polymers break apart.
+starch	dull_sauce	wrong_starch_type	The wrong type of starch was used	Flour produces a dull, opaque sauce while cornstarch or arrowroot produces a glossy, translucent one. Using flour when a glossy finish is needed gives a disappointing appearance.
+reduction	bitter_taste	over_reduction_concentration	The sauce has been concentrated too much	Prolonged simmering evaporated too much water, concentrating salts and bitter compounds until the sauce tastes harsh.
+reduction	bitter_taste	over_reduction_scorching	The sauce scorched on the bottom of the pan	High heat or forgetting to stir caused the sauce to burn on the bottom, infusing bitter compounds throughout.
+reduction	watery_mouthfeel	under_reduction_insufficient_time	The sauce has not been reduced enough	Insufficient simmering left too much water in the sauce, so it remains thin and lacks concentrated flavor.
+reduction	watery_mouthfeel	under_reduction_wrong_liquid_ratio	Too much liquid was added relative to the flavor base	Adding too much stock, wine, or water means even proper simmering time may not be enough to reduce the sauce adequately.
+cooling	oil_layer_cold	separation_after_cooling	The sauce has separated after cooling	Fat and water phases have come apart now that the sauce is cold.
+cooling	separation_after_cooling	fat_solidification	Fat solidified when cooled	When temperature drops, liquid fat can solidify and separate from the water phase, forming a visible layer on top.
+cooling	separation_after_cooling	emulsifier_deactivated	Emulsifier became less effective at cold temperature	Some emulsifiers work less effectively at low temperatures, losing their ability to keep oil and water mixed.
+cooling	separation_after_cooling	insufficient_emulsifier_cold	Not enough emulsifier was used	Without sufficient emulsifier, the sauce has nothing keeping fat and water mixed once temperature drops and natural stability decreases.
+cooling	separation_after_cooling	improper_cooling_rate	The sauce was cooled too quickly	Rapid cooling causes thermal shock -- fat solidifies before the emulsifier can reorganize around the droplets, breaking the emulsion structure.
