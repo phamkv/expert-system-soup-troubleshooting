@@ -1,6 +1,5 @@
 :- module(test_question_select, []).
 :- use_module(library(plunit)).
-:- use_module(load).
 :- use_module(server(session)).
 :- use_module(kb(emulsions)).
 :- use_module(engine(diagnose)).

@@ -1,6 +1,5 @@
 :- module(test_derivation, []).
 :- use_module(library(plunit)).
-:- use_module(load).
 :- use_module(kb(ingredients)).
 :- use_module(kb(core)).
 :- use_module(kb(emulsions)).

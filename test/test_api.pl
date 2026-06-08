@@ -1,6 +1,5 @@
 :- module(test_api, []).
 :- use_module(library(plunit)).
-:- use_module(load).
 :- use_module(server(session)).
 :- use_module(engine(consult)).
 

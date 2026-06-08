@@ -25,12 +25,11 @@ answer_handler(Request) :-
     (   get_dict(question_id, Dict, QuestionIDString),
         get_dict(answer, Dict, AnswerString)
     ->  atom_string(QuestionID, QuestionIDString),
-        atom_string(Answer, AnswerString)
-    ;   atom_string(QuestionID, ''), atom_string(Answer, ''),
-        reply_json(json([error=invalid_request, message='Requires question_id and answer']), [status(400)])
+        atom_string(Answer, AnswerString),
+        process_answer(QuestionID, Answer, Response),
+        reply_json(Response)
+    ;   reply_json(json([error=invalid_request, message='Requires question_id and answer']), [status(400)])
     ),
-    process_answer(QuestionID, Answer, Response),
-    reply_json(Response),
     !.
 
 reset_handler(_Request) :-
