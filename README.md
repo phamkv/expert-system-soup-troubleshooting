@@ -1,6 +1,10 @@
 # Sauce & Emulsion Troubleshooting — Rule-Based Expert System
 
-A Prolog-based expert system that diagnoses sauce problems through entropy-guided interrogation and derives fixes from first principles using property-based reasoning and contraindication rules.
+This project was mainly implemented using AI. The goal was hands-on practice with OpenCode and OpenSpec. A Prolog-based expert system that diagnoses sauce problems through entropy-guided interrogation and derives fixes from first principles using property-based reasoning and contraindication rules.
+
+<img src="ui/1.png">
+<img src="ui/2.png">
+<img src="ui/3.png">
 
 ## Requirements
 
